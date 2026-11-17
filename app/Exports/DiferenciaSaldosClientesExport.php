@@ -2,20 +2,23 @@
 
 namespace App\Exports;
 
-use Illuminate\Support\Collection;
-use Maatwebsite\Excel\Concerns\FromCollection;
+// use Illuminate\Support\Collection;
+// use Maatwebsite\Excel\Concerns\FromCollection;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithColumnWidths;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Maatwebsite\Excel\Concerns\FromQuery;
+use Illuminate\Database\Query\Builder;
 
-class DiferenciaSaldosClientesExport implements FromCollection,WithHeadings, WithColumnWidths
+
+class DiferenciaSaldosClientesExport implements FromQuery,WithHeadings, WithColumnWidths,ShouldQueue{
+
+    public function query(): Builder
 {
-    public function collection(): Collection
-    {
-        return DB::table('diferencia_saldos_clientes')
-        ->take(10)
-        ->get();
-    }
+    return DB::connection('sqlsrv')
+        ->table('diferencia_saldos_clientes');
+}
     public function headings(): array
     {
         return [
@@ -50,4 +53,16 @@ class DiferenciaSaldosClientesExport implements FromCollection,WithHeadings, Wit
         'L' => 18, // Fecha
     ];
 }
+//  public function failed(Throwable $exception): void
+//     {
+//         DB::table('exportaciones')
+//             ->where('id', $this->exportacionId)
+//             ->update([
+//                 'estado' => 'error',
+//                 'updated_at' => now()
+//             ]);
+
+//         logger()->error('Error al generar Excel: ' . $exception->getMessage());
+//     }
+
 }
