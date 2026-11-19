@@ -13,6 +13,7 @@ use App\Exports\DiferenciaSaldosClientesExport;
 use App\Exports\OtrosCargosExport;
 use App\Exports\AnticipoProveedoresExport;
 use App\Exports\PostventaExport;
+use App\Exports\ClientesEntregadosExport;
 use App\Exports\ProgramacionPagosExport;
 
 
@@ -110,9 +111,7 @@ class AppController extends Controller
        public function reportePostventa()
     {
         // Inicio de la cola
-
         $fecha = now()->format('Y-m-d_H-i-s');
-
         $archivo = "exports/reporte_postventa_{$fecha}.xlsx";
 
         Excel::queue(
@@ -120,7 +119,12 @@ class AppController extends Controller
             $archivo,
             'local'
         );
-
+        $archivo2 = "exports/reporte_clientes_entregados_{$fecha}.xlsx";
+        Excel::queue(
+            new ClientesEntregadosExport,
+            $archivo2,
+            'local'
+        );
 
         return back()->with(
             'success',
