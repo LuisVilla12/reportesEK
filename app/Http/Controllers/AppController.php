@@ -15,7 +15,8 @@ use App\Exports\AnticipoProveedoresExport;
 use App\Exports\PostventaExport;
 use App\Exports\ClientesEntregadosExport;
 use App\Exports\ProgramacionPagosExport;
-
+use App\Exports\ValorProyectoExport;
+use App\Exports\FondoGarantiaContratistaExport;
 
 class AppController extends Controller
 {
@@ -126,6 +127,45 @@ class AppController extends Controller
             'local'
         );
 
+        return back()->with(
+            'success',
+            'La exportación se está generando. Te notificaremos cuando esté lista.'
+        );
+    }
+    public function valorProyecto()
+    {
+        // Inicio de la cola
+
+        $fecha = now()->format('Y-m-d_H-i-s');
+
+        $archivo = "exports/valor_proyecto_{$fecha}.xlsx";
+
+        Excel::queue(
+            new ValorProyectoExport,
+            $archivo,
+            'local'
+        );
+
+
+        return back()->with(
+            'success',
+            'La exportación se está generando. Te notificaremos cuando esté lista.'
+        );
+    }
+
+    public function fondoGarantiaConstratista()
+    {
+        // Inicio de la cola
+
+        $fecha = now()->format('Y-m-d_H-i-s');
+
+        $archivo = "exports/fondo_garantia_{$fecha}.xlsx";
+
+        Excel::queue(
+            new FondoGarantiaContratistaExport,
+            $archivo,
+            'local'
+        );
         return back()->with(
             'success',
             'La exportación se está generando. Te notificaremos cuando esté lista.'

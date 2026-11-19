@@ -30,7 +30,11 @@ Route::get('/reportes/programacion-pagos-contables', [AppController::class, 'pro
 //Reporte Postventa
 Route::get('/reportes/reporte-postventa', [AppController::class, 'reportePostventa'])->name('reportes.reporte-postventa');
 
+//Valor Proyecto
+Route::get('/reportes/valor-proyecto', [AppController::class, 'valorProyecto'])->name('reportes.valor-proyecto');
 
+//Fondo de garantia
+Route::get('/reportes/fondo-garantia-contratista', [AppController::class, 'fondoGarantiaConstratista'])->name('reportes.fondo-garantia-contratista');
 
 
 require __DIR__.'/auth.php';
