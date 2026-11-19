@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Exports\AnticipoProveedoresExport;
-use App\Jobs\MarcarExportacionCompleta;
 use App\Http\Controllers\Controller;
 // Importar excel
 use Maatwebsite\Excel\Facades\Excel;
@@ -12,6 +10,11 @@ use Illuminate\Support\Facades\DB;
 
 // Importar el Exportador
 use App\Exports\DiferenciaSaldosClientesExport;
+use App\Exports\OtrosCargosExport;
+use App\Exports\AnticipoProveedoresExport;
+use App\Exports\PostventaExport;
+use App\Exports\ProgramacionPagosExport;
+
 
 class AppController extends Controller
 {
@@ -52,6 +55,68 @@ class AppController extends Controller
 
         Excel::queue(
             new AnticipoProveedoresExport,
+            $archivo,
+            'local'
+        );
+
+
+        return back()->with(
+            'success',
+            'La exportación se está generando. Te notificaremos cuando esté lista.'
+        );
+    }
+
+        public function otrosCargos()
+    {
+        // Inicio de la cola
+
+        $fecha = now()->format('Y-m-d_H-i-s');
+
+        $archivo = "exports/otros_cargos_{$fecha}.xlsx";
+
+        Excel::queue(
+            new OtrosCargosExport,
+            $archivo,
+            'local'
+        );
+
+
+        return back()->with(
+            'success',
+            'La exportación se está generando. Te notificaremos cuando esté lista.'
+        );
+    }
+
+      public function programacionPagosContables()
+    {
+        // Inicio de la cola
+
+        $fecha = now()->format('Y-m-d_H-i-s');
+
+        $archivo = "exports/programacion_pagos_contables_{$fecha}.xlsx";
+
+        Excel::queue(
+            new ProgramacionPagosExport,
+            $archivo,
+            'local'
+        );
+
+
+        return back()->with(
+            'success',
+            'La exportación se está generando. Te notificaremos cuando esté lista.'
+        );
+    }
+       public function reportePostventa()
+    {
+        // Inicio de la cola
+
+        $fecha = now()->format('Y-m-d_H-i-s');
+
+        $archivo = "exports/reporte_postventa_{$fecha}.xlsx";
+
+        Excel::queue(
+            new PostventaExport,
             $archivo,
             'local'
         );

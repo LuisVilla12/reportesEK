@@ -20,8 +20,17 @@ Route::middleware('auth')->group(function () {
 
 Route::get('/reportes', [AppController::class, 'index'])->name('reportes');
 
+// Reportes Mago
 Route::get('/reportes/diferencia-saldos-clientes', [AppController::class, 'diferenciaSaldosClientes'])->name('reportes.diferencia-saldos-clientes');
-
+// Reportes Nancy
 Route::get('/reportes/anticipo-proveedores', [AppController::class, 'anticipoProveedores'])->name('reportes.anticipo-proveedores');
+Route::get('/reportes/otros-cargos', [AppController::class, 'otrosCargos'])->name('reportes.otros-cargos');
+Route::get('/reportes/programacion-pagos-contables', [AppController::class, 'programacionPagosContables'])->name('reportes.programacion-pagos');
+
+//Reporte Postventa
+Route::get('/reportes/reporte-postventa', [AppController::class, 'reportePostventa'])->name('reportes.reporte-postventa');
+
+
+
 
 require __DIR__.'/auth.php';
