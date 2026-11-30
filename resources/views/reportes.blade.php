@@ -1,17 +1,11 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-            {{ __('Listado de reportes') }}
-        </h2>
-    </x-slot>
-
 
 @php
     $reportes = [
         ['nombre' => 'Requisición de pagos', 'icono' => 'calendar-days', 'url' => '/reportes/requisicion-pagos', 'estado' => 'disabled'],
-        ['nombre' => 'Costo directo', 'icono' => 'document-text', 'url' => '/reportes/costo-directo', 'estado' => 'disabled'],
+        ['nombre' => 'Costo directo', 'icono' => 'document-text', 'url' => '/reportes/costos-directos', 'estado' => 'disabled'],
         ['nombre' => 'Componente inflacionario', 'icono' => 'chart-bar', 'url' => '/reportes/componente-inflacionario', 'estado' => 'disabled'],
-        ['nombre' => 'Presupuesto', 'icono' => 'user-group', 'url' => '/reportes/presupuesto', 'estado' => 'disabled'],
+        ['nombre' => 'Presupuesto', 'icono' => 'user-group', 'url' => '/reportes/presupuestos', 'estado' => 'disabled'],
         ['nombre' => 'Valor proyecto', 'icono' => 'trophy', 'url' => '/reportes/valor-proyecto', 'estado' => 'disabled'],
         ['nombre' => 'Fondo de garantia contratista', 'icono' => 'archive-box', 'url' => '/reportes/fondo-garantia-contratista', 'estado' => 'disabled'],
         ['nombre' => 'Programación de pagos contables', 'icono' => 'arrows-right-left', 'url' => '/reportes/programacion-pagos-contables', 'estado' => 'abled'],

@@ -17,36 +17,18 @@ use App\Exports\ClientesEntregadosExport;
 use App\Exports\ProgramacionPagosExport;
 use App\Exports\ValorProyectoExport;
 use App\Exports\FondoGarantiaContratistaExport;
+use App\Exports\PresupuestoDirectoExport;
+use App\Exports\PresupuestoIndirectoExport;
+use App\Exports\CostoDirectoExport;
+use App\Exports\CostoIndirecto6000Export;
+use App\Exports\CostoIndirecto1290Export;
+use App\Exports\RequisicionPagosExport;
+
+use Illuminate\Http\Request;
 
 class AppController extends Controller
 {
-    //
-    public function index()
-    {
-        return view('reportes');
-    }
-
-    public function diferenciaSaldosClientes()
-    {
-        // Inicio de la cola
-
-        $fecha = now()->format('Y-m-d_H-i-s');
-
-        $archivo = "exports/diferencia_saldos_{$fecha}.xlsx";
-
-        Excel::queue(
-            new DiferenciaSaldosClientesExport,
-            $archivo,
-            'local'
-        );
-
-
-        return back()->with(
-            'success',
-            'La exportación se está generando. Te notificaremos cuando esté lista.'
-        );
-    }
-
+    // NO SOLICITA NADA
     public function anticipoProveedores()
     {
         // Inicio de la cola
@@ -67,8 +49,29 @@ class AppController extends Controller
             'La exportación se está generando. Te notificaremos cuando esté lista.'
         );
     }
+    // NO SOLICITA NADA
+     public function diferenciaSaldosClientes()
+    {
+        // Inicio de la cola
 
-        public function otrosCargos()
+        $fecha = now()->format('Y-m-d_H-i-s');
+
+        $archivo = "exports/diferencia_saldos_{$fecha}.xlsx";
+
+        Excel::queue(
+            new DiferenciaSaldosClientesExport,
+            $archivo,
+            'local'
+        );
+
+
+        return back()->with(
+            'success',
+            'La exportación se está generando. Te notificaremos cuando esté lista.'
+        );
+    }
+
+    public function otrosCargos()
     {
         // Inicio de la cola
 
@@ -89,16 +92,19 @@ class AppController extends Controller
         );
     }
 
-      public function programacionPagosContables()
+    // SOLICITAN INFO
+      public function programacionPagosContables(Request $request)
     {
-        // Inicio de la cola
+        $request->validate([
+        'fecha' => 'required|date',
+    ]);
 
         $fecha = now()->format('Y-m-d_H-i-s');
 
         $archivo = "exports/programacion_pagos_contables_{$fecha}.xlsx";
 
         Excel::queue(
-            new ProgramacionPagosExport,
+            new ProgramacionPagosExport($request->fecha),
             $archivo,
             'local'
         );
@@ -109,14 +115,18 @@ class AppController extends Controller
             'La exportación se está generando. Te notificaremos cuando esté lista.'
         );
     }
-       public function reportePostventa()
+       public function reportePostventa(Request $request)
     {
+          $request->validate([
+        'mes' => 'required|integer|min:1|max:12',
+        'anio' => 'required|integer|min:2000|max:2100',
+    ]);
         // Inicio de la cola
         $fecha = now()->format('Y-m-d_H-i-s');
         $archivo = "exports/reporte_postventa_{$fecha}.xlsx";
 
         Excel::queue(
-            new PostventaExport,
+            new PostventaExport($request->mes,$request->anio),
             $archivo,
             'local'
         );
@@ -132,16 +142,18 @@ class AppController extends Controller
             'La exportación se está generando. Te notificaremos cuando esté lista.'
         );
     }
-    public function valorProyecto()
+    public function valorProyecto(Request $request)
     {
-        // Inicio de la cola
+        $request->validate([
+            'id' => 'required|integer',
+        ]);
 
         $fecha = now()->format('Y-m-d_H-i-s');
 
         $archivo = "exports/valor_proyecto_{$fecha}.xlsx";
 
         Excel::queue(
-            new ValorProyectoExport,
+            new ValorProyectoExport($request->id),
             $archivo,
             'local'
         );
@@ -153,20 +165,109 @@ class AppController extends Controller
         );
     }
 
-    public function fondoGarantiaConstratista()
+    public function fondoGarantiaConstratista(Request $request)
     {
-        // Inicio de la cola
+         //
+        $request->validate([
+        'proveedor' => 'required',
+        'cc' => 'required',
+    ]);
+
 
         $fecha = now()->format('Y-m-d_H-i-s');
 
         $archivo = "exports/fondo_garantia_{$fecha}.xlsx";
 
         Excel::queue(
-            new FondoGarantiaContratistaExport,
+            new FondoGarantiaContratistaExport($request->proveedor,$request->cc),
             $archivo,
             'local'
         );
         return back()->with(
+            'success',
+            'La exportación se está generando. Te notificaremos cuando esté lista.'
+        );
+    }
+
+     public function presupuesto(Request $request)
+    {
+        // Inicio de la cola
+        $request->validate([
+        'mes' => 'required|integer|min:1|max:12',
+        'anio' => 'required|integer|min:2000|max:2100',
+    ]);
+
+        $fecha = now()->format('Y-m-d_H-i-s');
+
+        $archivo = "exports/presupuesto_directo_{$fecha}.xlsx";
+        $archivo2 = "exports/presupuesto_indirecto_{$fecha}.xlsx";
+
+        Excel::queue(
+            new PresupuestoDirectoExport($request->mes,$request->anio),
+            $archivo,
+            'local'
+        );
+        Excel::queue(
+            new PresupuestoIndirectoExport($request->mes,$request->anio),
+            $archivo2,
+            'local'
+        );
+        return back()->with(
+            'success',
+            'La exportación se está generando. Te notificaremos cuando esté lista.'
+        );
+    }
+
+    public function costoDirecto(Request $request){
+
+    $request->validate([
+        'mes' => 'required|integer|min:1|max:12',
+        'anio' => 'required|integer|min:2000|max:2100',
+    ]);
+
+    $fecha = now()->format('Y-m-d_H-i-s');
+    $archivo = "exports/costo_indirecto_1292-1294_{$fecha}.xlsx";
+    $archivo2 = "exports/costo_indirecto_6000-6001_{$fecha}.xlsx";
+    $archivo3 = "exports/costo_indirecto_1290_{$fecha}.xlsx";
+
+    Excel::queue(
+        new CostoDirectoExport($request->mes,$request->anio),
+        $archivo,
+        'local'
+    );
+    Excel::queue(
+        new CostoIndirecto6000Export($request->mes,$request->anio),
+        $archivo2,
+        'local'
+    );
+    Excel::queue(
+        new CostoIndirecto1290Export($request->mes,$request->anio),
+        $archivo3,
+        'local'
+    );
+
+   return back()->with(
+            'success',
+            'La exportación se está generando. Te notificaremos cuando esté lista.'
+        );
+}
+
+// SOLICITA FECHA
+    public function requisicionPagos(Request $request){
+    $request->validate([
+        'fecha' => 'required|date',
+    ]);
+
+    $fecha = now()->format('Y-m-d_H-i-s');
+    $archivo = "exports/requisicion_pagos_{$fecha}.xlsx";
+
+    Excel::queue(
+        new RequisicionPagosExport($request->fecha),
+        $archivo,
+        'local'
+    );
+
+    return back()->with(
             'success',
             'La exportación se está generando. Te notificaremos cuando esté lista.'
         );

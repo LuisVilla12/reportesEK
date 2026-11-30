@@ -13,11 +13,18 @@ use Illuminate\Database\Query\Builder;
 
 class ValorProyectoExport implements FromQuery,WithHeadings, WithColumnWidths,ShouldQueue
 {
+    private $id;
+
+     public function __construct($id)
+    {
+        $this->id=$id;
+    }
+
     public function query(): Builder
     {
         return DB::connection('sqlsrv')
             ->table('valor_proyecto')
-            ->where('Frac', '=','360')
+            ->where('Frac', '=',$this->id)
             ->orderBy('Frac', 'asc')
             ->orderBy('Mza', 'asc')
             ->orderBy('Lote', 'asc')

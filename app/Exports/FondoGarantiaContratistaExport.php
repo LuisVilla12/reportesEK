@@ -11,12 +11,21 @@ use Illuminate\Database\Query\Builder;
 
 class FondoGarantiaContratistaExport implements FromQuery,WithHeadings, WithColumnWidths,ShouldQueue
 {
+     private $proveedor;
+    private $cc;
+
+    public function __construct($proveedor, $cc)
+    {
+        $this->proveedor=$proveedor;
+        $this->cc=$cc;
+    }
     public function query(): Builder
     {
         return DB::connection('sqlsrv')
             ->table('fondo_garantia')
-            ->where('numpro', '=','15767')
-            ->where('cc', '=','156');
+            //15767, 156
+            ->where('numpro', '=',$this->proveedor)
+            ->where('cc', '=',$this->cc);
     }
  public function headings(): array
     {

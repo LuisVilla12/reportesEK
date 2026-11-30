@@ -11,10 +11,18 @@ use Illuminate\Database\Query\Builder;
 
 class ProgramacionPagosExport implements FromQuery, WithHeadings, WithColumnWidths, ShouldQueue
 {
+
+protected $fecha;
+    public function __construct($fecha)
+{
+    $this->fecha = $fecha;
+}
+
     public function query(): Builder
     {
         return DB::connection('sqlsrv')
-        ->table('programacion_pagos_contable_resumido');
+        ->table('programacion_pagos_contable_resumido')
+        ->where('fecha_movto','=',$this->fecha);
 
     }
 

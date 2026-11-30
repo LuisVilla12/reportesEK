@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AppController;
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('auth.login');
 });
 
 Route::get('/dashboard', function () {
@@ -37,4 +37,19 @@ Route::get('/reportes/valor-proyecto', [AppController::class, 'valorProyecto'])-
 Route::get('/reportes/fondo-garantia-contratista', [AppController::class, 'fondoGarantiaConstratista'])->name('reportes.fondo-garantia-contratista');
 
 
+//Presupuestos
+Route::get('/reportes/presupuestos', [AppController::class, 'presupuesto'])->name('reportes.presupuestos');
+
+
+//Costos directos
+Route::get('/reportes/costos-directos', [AppController::class, 'costoDirecto'])->name('reportes.costos-directos');
+
+//Requisición de pagos
+Route::get('/reportes/requisicion-pagos', [AppController::class, 'requisicionPagos'])->name('reportes.requisicion-pagos');
+
+//Componente inflacionario
+Route::get('/reportes/componente-inflacionario', [AppController::class, 'componenteInflacionario'])->name('reportes.componente-finlacionario');
+
+//Vale de salida
+Route::get('/reportes/componente-inflacionario', [AppController::class, 'valeSalida'])->name('reportes.vale-salida');
 require __DIR__.'/auth.php';

@@ -10,12 +10,21 @@ use Maatwebsite\Excel\Concerns\FromQuery;
 use Illuminate\Database\Query\Builder;
 class PostventaExport implements FromQuery, WithHeadings, WithColumnWidths, ShouldQueue
 {
+    protected $mes;
+  protected $anio;
+
+
+    public function __construct($mes, $anio)
+{
+    $this->mes = $mes;
+    $this->anio = $anio;
+}
  public function query(): Builder
 {
     return DB::connection('sqlsrv')
         ->table('reportes_postventas')
-        ->whereMonth('fecha_real', 11)
-        ->whereYear('fecha_real', 2026)
+        ->whereMonth('fecha_real', $this->mes)
+        ->whereYear('fecha_real', $this->anio)
         ->orderBy('id_cve_fracc')
         ->orderBy('nom_fracc')
         ->orderBy('folio');

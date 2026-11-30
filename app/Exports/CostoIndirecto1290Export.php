@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Exports;
+
+
+use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithColumnWidths;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Maatwebsite\Excel\Concerns\FromCollection;
+use Illuminate\Support\Collection;
+
+
+class CostoIndirecto1290Export implements FromCollection, WithHeadings, WithColumnWidths, ShouldQueue{
+    private $mes;
+    private $anio;
+private $resultados;
+
+
+    public function __construct($mes, $anio)
+    {
+        $this->mes=$mes;
+        $this->anio=$anio;
+
+        $this->resultados = DB::connection('sqlsrv')->select(
+            'EXEC dbo.sp_Costos_Indirectos_1290 @Mes = ?, @Anio = ?',
+            [$mes,$anio]
+        );
+    }
+
+    public function collection(): Collection
+    {
+        return collect($this->resultados);
+    }
+
+    public function headings(): array
+    {
+        if (empty($this->resultados)) {
+            return [];
+        }
+
+        return array_keys((array) $this->resultados[0]);
+    }
+    public function columnWidths(): array
+    {
+        return [
+            'A' => 20,
+            'B' => 10,
+            'C' => 15,
+            'D' => 10,
+        ];
+    }
+}
