@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AppController;
+use App\Http\Controllers\GastoController;
 
 Route::get('/', function () {
     return view('auth.login');
@@ -52,4 +53,14 @@ Route::get('/reportes/componente-inflacionario', [AppController::class, 'compone
 
 //Vale de salida
 Route::get('/reportes/componente-inflacionario', [AppController::class, 'valeSalida'])->name('reportes.vale-salida');
+
+//Pagos
+Route::get('/gastos', [GastoController::class, 'index'])->name('pagos.index');
+Route::get('/registro-pago', [GastoController::class, 'create'])->name('pagos.create');
+Route::post('/registro-pago', [GastoController::class, 'store'])->name('pagos.store');
+
+//Catalogos
+Route::get('/catalogo/directo', [GastoController::class, 'index'])->name('pagos.index');
+
+
 require __DIR__.'/auth.php';

@@ -16,6 +16,11 @@
                         {{ __('Reportes') }}
                     </x-nav-link>
                 </div>
+                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                    <x-nav-link :href="route('pagos.index')" :active="request()->routeIs('pagos.index')">
+                        {{ __('Pagos') }}
+                    </x-nav-link>
+                </div>
             </div>
 
             <!-- Settings Dropdown -->

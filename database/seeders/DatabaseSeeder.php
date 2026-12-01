@@ -22,5 +22,11 @@ class DatabaseSeeder extends Seeder
             'email' => 'admin@carpin.com',
             'password' => bcrypt('12345678'),
         ]);
+
+        $this->call([
+            MovimientosSeeder::class,
+            DirectosSeeder::class,
+            IndirectosSeeder::class,
+        ]);
     }
 }
