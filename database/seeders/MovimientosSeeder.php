@@ -5,6 +5,8 @@ namespace Database\Seeders;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use App\Models\Movimientos;
+use Carbon\Carbon;
+
 
 class MovimientosSeeder extends Seeder
 {
@@ -34,6 +36,8 @@ class MovimientosSeeder extends Seeder
 
             // Convertir descripción a UTF-8 si es necesario
             $descripcion = $fila[10];
+            $fecha = Carbon::createFromFormat('d/m/Y', $fila[2])->format('Y-m-d');
+
 
             if (!mb_check_encoding($descripcion, 'UTF-8')) {
                 $descripcion = mb_convert_encoding(
@@ -50,7 +54,7 @@ class MovimientosSeeder extends Seeder
                     'area_cuenta'      => $fila[23], //EXCEL
                     'clave'      => $fila[21] . '-' . $fila[23],
                     'numero'      => random_int(100000, 999999), // Genera un número aleatorio para el campo 'numero'
-                    'fecha'      => $fila[2] ,
+                    'fecha'      => $fecha ,
                     'importe'      => $importeLimpio ,
                     'referencia'      => $descripcion ,
                     'poliza'      => $fila[3]." ".$fila[4],
@@ -78,7 +82,7 @@ class MovimientosSeeder extends Seeder
                     'Windows-1252'
                 );
             }
-
+            $fecha = Carbon::createFromFormat('d/m/Y', $fila[2])->format('Y-m-d');
             // Crea o actualiza el registro en la base de datos
             Movimientos::Create(
                 [
@@ -86,7 +90,7 @@ class MovimientosSeeder extends Seeder
                     'area_cuenta'      => $fila[23], //EXCEL
                     'clave'      => $fila[21] . '-' . $fila[23],
                     'numero'      => random_int(100000, 999999), // Genera un número aleatorio para el campo 'numero'
-                    'fecha'      => $fila[2] ,
+                    'fecha'      => $fecha ,
                     'importe'      => $importeLimpio ,
                     'referencia'      => $descripcion ,
                     'poliza'      => $fila[3]." ".$fila[4],
