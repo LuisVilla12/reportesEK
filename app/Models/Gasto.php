@@ -7,16 +7,18 @@ use Illuminate\Database\Eloquent\Model;
 class Gasto extends Model
 {
  protected $fillable = [
-        'direccion',
-        'cc',
-        'p1',
-        'p2',
+        'area',
+        'area_cuenta',
         'clave',
         'numero',
         'fecha',
         'importe',
         'referencia',
         'poliza',
-        'tipo',
+        'tipo_movimiento',
+        'presupuesto',
+        'saldo_inicial',
+        'saldo_final',
+        'clasificacion',
     ];
 }

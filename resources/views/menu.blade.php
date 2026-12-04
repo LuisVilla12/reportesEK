@@ -41,7 +41,7 @@
             <x-heroicon-o-banknotes class="w-7 h-7" />
         </div>
         <span class="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-amber-600 dark:group-hover:text-amber-400 text-center">
-            Catálogo de Pagos
+            Pagos
         </span>
     </a>
 

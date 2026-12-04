@@ -13,14 +13,17 @@ class MovimientosSeeder extends Seeder
      */
     public function run(): void
     {
-        $gastos_directos_file = database_path('seeders/data/movimientos_directos.csv');
+        $movimientos_directos = database_path('seeders/data/movimientos_directos.csv');
+        $movimientos_indirectos = database_path('seeders/data/movimientos_indirectos.csv');
 
         // Abre el archivo en modo lectura
-        $archivo_directos = fopen($gastos_directos_file, 'r');
-        // $archivo_indirectos = fopen($gastos_indirectos_file, 'r');
+        $archivo_directos = fopen($movimientos_directos, 'r');
+        $archivo_indirectos = fopen($movimientos_indirectos, 'r');
 
         // Omite la primera fila si contiene los encabezados
         $esPrimeraFila = true;
+
+        // IMPORTAR MOVIMIENTOS DIRECTOS
         while (($fila = fgetcsv($archivo_directos, 1000, ',')) !== false) {
             if ($esPrimeraFila) {
                 $esPrimeraFila = false;
@@ -56,7 +59,42 @@ class MovimientosSeeder extends Seeder
             );
         }
         fclose($archivo_directos);
+        // IMPORTAR MOVIMIENTOS INDIRECTOS
+                while (($fila = fgetcsv($archivo_indirectos, 1000, ',')) !== false) {
+            if ($esPrimeraFila) {
+                $esPrimeraFila = false;
+                continue;
+            }
+            // Quitar la coma del importe y convertirlo a float
+            $importeLimpio = (float) str_replace(',', '', $fila[21]);
 
+            // Convertir descripción a UTF-8 si es necesario
+            $descripcion = $fila[10];
+
+            if (!mb_check_encoding($descripcion, 'UTF-8')) {
+                $descripcion = mb_convert_encoding(
+                    $descripcion,
+                    'UTF-8',
+                    'Windows-1252'
+                );
+            }
+
+            // Crea o actualiza el registro en la base de datos
+            Movimientos::Create(
+                [
+                    'area'     => $fila[21], //EXCEL
+                    'area_cuenta'      => $fila[23], //EXCEL
+                    'clave'      => $fila[21] . '-' . $fila[23],
+                    'numero'      => random_int(100000, 999999), // Genera un número aleatorio para el campo 'numero'
+                    'fecha'      => $fila[2] ,
+                    'importe'      => $importeLimpio ,
+                    'referencia'      => $descripcion ,
+                    'poliza'      => $fila[3]." ".$fila[4],
+                    'tipo'      => 1 //INDIRECTO
+                ]
+            );
+        }
+        fclose($archivo_directos);
         // fclose($archivo_indirectos);
         $this->command->info('Datos del CSV importados correctamente.');
 

@@ -25,8 +25,9 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             MovimientosSeeder::class,
-            // DirectosSeeder::class,
-            // IndirectosSeeder::class,
+            DirectosSeeder::class,
+            IndirectosSeeder::class,
+            GastosSeeder::class,
         ]);
     }
 }

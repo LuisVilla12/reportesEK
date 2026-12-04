@@ -14,17 +14,19 @@ return new class extends Migration
         Schema::create('gastos', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-            $table->integer('direccion');
-            $table->integer('cc');
-            $table->integer('p1');
-            $table->integer('p2');
+            $table->integer('area');
+            $table->integer('area_cuenta');
             $table->string('clave');
             $table->integer('numero');
-            $table->decimal('importe', 15, 2);
             $table->date('fecha');
+            $table->decimal('importe', 15, 2);
             $table->longText('referencia');
             $table->string('poliza')->nullable();
-            $table->string('tipo');
+            $table->string('tipo_movimiento');
+            $table->boolean('presupuesto');
+            $table->decimal('saldo_inicial', 15, 2);
+            $table->decimal('saldo_final', 15, 2);
+            $table->string('clasificacion');
         });
     }
 
