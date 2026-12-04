@@ -13,8 +13,8 @@ class MovimientosSeeder extends Seeder
      */
     public function run(): void
     {
-        $movimientos_directos = database_path('seeders/data/movimientos_directos.csv');
-        $movimientos_indirectos = database_path('seeders/data/movimientos_indirectos.csv');
+        $movimientos_directos = database_path('seeders/data/a_movimientos_directos.csv');
+        $movimientos_indirectos = database_path('seeders/data/a_movimientos_indirectos.csv');
 
         // Abre el archivo en modo lectura
         $archivo_directos = fopen($movimientos_directos, 'r');
