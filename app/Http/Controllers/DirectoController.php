@@ -10,9 +10,19 @@ class DirectoController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+    $buscar = $request->input('buscar');
+    $directos = Directo::query()
+        ->when($buscar, function ($query, $buscar) {
+            $query->where(function ($q) use ($buscar) {
+                $q->where('direccion', 'LIKE', "%{$buscar}%");
+            });
+        })
+        ->paginate(15)
+        ->withQueryString();
+
+    return view('directo.index', compact('directos', 'buscar'));
     }
 
     /**

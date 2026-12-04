@@ -27,10 +27,23 @@ class IndirectosSeeder extends Seeder
         // Omite la primera fila si contiene los encabezados
         $esPrimeraFila = true;
 
+
+
         while (($fila = fgetcsv($archivo, 1000, ',')) !== false) {
             if ($esPrimeraFila) {
                 $esPrimeraFila = false;
                 continue;
+            }
+
+            // Convertir descripción a UTF-8 si es necesario
+            $descripcion = $fila[5];
+
+            if (!mb_check_encoding($descripcion, 'UTF-8')) {
+                $descripcion = mb_convert_encoding(
+                    $descripcion,
+                    'UTF-8',
+                    'Windows-1252'
+                );
             }
 
             // Crea o actualiza el registro en la base de datos
@@ -41,7 +54,7 @@ class IndirectosSeeder extends Seeder
                     'n3' => $fila[2],
                     'n4' => $fila[3],
                     'clave' => $fila[0].'-'.$fila[1],
-                    'descripcion' => $fila[5],
+                    'descripcion' => $descripcion,
                     'cuenta' => $fila[6],
                     'auxiliar' => true,
                     'mes1' => $fila[8],

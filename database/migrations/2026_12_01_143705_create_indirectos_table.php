@@ -14,16 +14,27 @@ return new class extends Migration
         Schema::create('indirectos', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-            $table->integer('direccion');
-            $table->integer('cc');
-            $table->integer('p1');
-            $table->integer('p2');
+                       $table->integer('n1');
+            $table->integer('n2');
+            $table->integer('n3');
+            $table->integer('n4');
             $table->string('clave');
-            $table->integer('numero');
-            $table->decimal('importe', 15, 2);
-            $table->date('fecha');
-            $table->longText('referencia');
-            $table->string('poliza');
+            $table->longText('descripcion')->charset('utf8mb4');
+            $table->integer('cuenta')->nullable();
+            $table->boolean('auxiliar')->nullable();
+            $table->decimal('mes1', 15, 2);
+            $table->decimal('mes2', 15, 2);
+            $table->decimal('mes3', 15, 2);
+            $table->decimal('mes4', 15, 2);
+            $table->decimal('mes5', 15, 2);
+            $table->decimal('mes6', 15, 2);
+            $table->decimal('mes7', 15, 2);
+            $table->decimal('mes8', 15, 2);
+            $table->decimal('mes9', 15, 2);
+            $table->decimal('mes10', 15, 2);
+            $table->decimal('mes11', 15, 2);
+            $table->decimal('mes12', 15, 2);
+            $table->decimal('total', 15, 2);
         });
     }
 

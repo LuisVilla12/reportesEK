@@ -272,4 +272,9 @@ class AppController extends Controller
             'La exportación se está generando. Te notificaremos cuando esté lista.'
         );
     }
+
+    Public function menu()
+    {
+        return view('menu');
+    }
 }

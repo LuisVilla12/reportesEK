@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use App\Models\Gasto;
+use App\Models\Movimientos;
 
 class MovimientosSeeder extends Seeder
 {
@@ -13,18 +13,11 @@ class MovimientosSeeder extends Seeder
      */
     public function run(): void
     {
-        $gastos_directos_file = database_path('seeders/data/gastos_directos.csv');
-        $gastos_indirectos_file = database_path('seeders/data/gastos_indirectos.csv');
-
-        // Verifica que el archivo exista
-        if (!file_exists($gastos_directos_file) and !file_exists($gastos_indirectos_file)) {
-            $this->command->error("El archivo CSV no existe en: {$gastos_directos_file}");
-            return;
-        }
+        $gastos_directos_file = database_path('seeders/data/movimientos_directos.csv');
 
         // Abre el archivo en modo lectura
         $archivo_directos = fopen($gastos_directos_file, 'r');
-        $archivo_indirectos = fopen($gastos_indirectos_file, 'r');
+        // $archivo_indirectos = fopen($gastos_indirectos_file, 'r');
 
         // Omite la primera fila si contiene los encabezados
         $esPrimeraFila = true;
@@ -33,51 +26,38 @@ class MovimientosSeeder extends Seeder
                 $esPrimeraFila = false;
                 continue;
             }
+            // Quitar la coma del importe y convertirlo a float
+            $importeLimpio = (float) str_replace(',', '', $fila[21]);
+
+            // Convertir descripción a UTF-8 si es necesario
+            $descripcion = $fila[10];
+
+            if (!mb_check_encoding($descripcion, 'UTF-8')) {
+                $descripcion = mb_convert_encoding(
+                    $descripcion,
+                    'UTF-8',
+                    'Windows-1252'
+                );
+            }
 
             // Crea o actualiza el registro en la base de datos
-            Gasto::Create(
+            Movimientos::Create(
                 [
-                    'direccion'     => $fila[0],
-                    'cc'      => $fila[1] ,
-                    'p1'      => $fila[2] ,
-                    'p2'      => $fila[3] ,
-                    'clave'      => $fila[4] ,
-                    'numero'      => $fila[5] ,
-                    'fecha'      => $fila[6] ,
-                    'importe'      => $fila[7] ,
-                    'referencia'      => $fila[8] ,
-                    'poliza'      => $fila[9] ,
-                    'tipo'      => 'D'
+                    'area'     => $fila[21], //EXCEL
+                    'area_cuenta'      => $fila[23], //EXCEL
+                    'clave'      => $fila[21] . '-' . $fila[23],
+                    'numero'      => random_int(100000, 999999), // Genera un número aleatorio para el campo 'numero'
+                    'fecha'      => $fila[2] ,
+                    'importe'      => $importeLimpio ,
+                    'referencia'      => $descripcion ,
+                    'poliza'      => $fila[3]." ".$fila[4],
+                    'tipo'      => 0 //DIRECTO
                 ]
             );
         }
         fclose($archivo_directos);
-        $esPrimeraFila = true;
-        while (($fila = fgetcsv($archivo_indirectos, 1000, ',')) !== false) {
-            if ($esPrimeraFila) {
-                $esPrimeraFila = false;
-                continue;
-            }
 
-            // Crea o actualiza el registro en la base de datos
-            Gasto::Create(
-                [
-                    'direccion'     => $fila[0],
-                    'cc'      => $fila[1] ,
-                    'p1'      => $fila[2] ,
-                    'p2'      => $fila[3] ,
-                    'clave'      => $fila[4] ,
-                    'numero'      => $fila[5] ,
-                    'fecha'      => $fila[6] ,
-                    'importe'      => $fila[7] ,
-                    'referencia'      => $fila[8] ,
-                    'poliza'      => $fila[9] ,
-                    'tipo'      => 'I'
-                ]
-            );
-        }
-
-        fclose($archivo_indirectos);
+        // fclose($archivo_indirectos);
         $this->command->info('Datos del CSV importados correctamente.');
 
 

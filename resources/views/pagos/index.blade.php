@@ -56,8 +56,6 @@
         <span class="w-fit rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
             {{ $pagos->total() }} registros
         </span>
-        <a href="{{route('pagos.create')  }}" class="block bg-blue-500 px-4 py-2 rounded-md text-white hover:cursor-pointer"> Registrar
-        </a>
     </div>
 
     <!-- Tabla -->
@@ -65,16 +63,17 @@
         <table class="w-full text-left text-sm text-gray-600 dark:text-gray-300">
             <thead class="bg-gray-50 text-xs uppercase text-gray-600 dark:bg-gray-800 dark:text-gray-300">
                 <tr>
-                    <th class="px-4 py-4">Dirección</th>
-                    <th class="px-4 py-4">CC</th>
-                    <th class="px-4 py-4">D/I</th>
-                    <th class="px-4 py-4">TM</th>
-                    <th class="px-4 py-4">Clave</th>
-                    <th class="px-4 py-4">Número</th>
-                    <th class="px-4 py-4">Fecha</th>
+                    <th class="px-4 py-4 text-center">Dirección</th>
+                    <th class="px-4 py-4 text-center">CC</th>
+                    {{-- <th class="px-4 py-4 text-center">D/I</th>
+                    <th class="px-4 py-4 text-center">TM</th> --}}
+                    <th class="px-4 py-4 text-center">Tipo</th>
+                    <th class="px-4 py-4 text-center">Clave</th>
+                    <th class="px-4 py-4 text-center">Número</th>
+                    <th class="px-4 py-4 text-center">Fecha</th>
                     <th class="px-4 py-4 text-right">Importe</th>
-                    <th class="px-4 py-4">Referencia</th>
-                    <th class="px-4 py-4">Póliza</th>
+                    <th class="px-4 py-4 text-center">Referencia</th>
+                    <th class="px-4 py-4 text-center">Póliza</th>
                 </tr>
             </thead>
 
@@ -83,20 +82,21 @@
                 @forelse ($pagos as $pago)
                     <tr class="transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/70">
 
-                        <td class="whitespace-nowrap px-4 py-4 font-medium text-gray-800 dark:text-white">
+                        <td class="text-center whitespace-nowrap px-4 py-4 font-medium text-gray-800 dark:text-white">
                             {{ $pago->direccion }}
                         </td>
 
-                        <td class="whitespace-nowrap px-4 py-4">
+                        <td class="text-center whitespace-nowrap px-4 py-4">
                             <span class="rounded-md bg-blue-100 px-2 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
                                 {{ $pago->cc }}
                             </span>
                         </td>
 
-                        <td class="px-4 py-4">{{ $pago->p1=='0'? 'I':'E'}}</td>
-                        <td class="px-4 py-4">{{ $pago->p2=='0'? 'D':'ID' }}</td>
-                        <td class="px-4 py-4">{{ $pago->clave }}</td>
-                        <td class="px-4 py-4">{{ $pago->numero }}</td>
+                        {{-- <td class="text-center px-4 py-4">{{ $pago->p1=='0'? 'I':'E'}}</td>
+                        <td class="text-center px-4 py-4">{{ $pago->p2=='0'? 'D':'ID' }}</td> --}}
+                        <td class="text-center px-4 py-4">{{ $pago->tipo }}</td>
+                        <td class="text-center px-4 py-4">{{ $pago->clave }}</td>
+                        <td class="text-center px-4 py-4">{{ $pago->numero }}</td>
 
                         <td class="whitespace-nowrap px-4 py-4">
                             {{ $pago->fecha }}
@@ -106,11 +106,11 @@
                             ${{ number_format((float) $pago->importe, 2) }}
                         </td>
 
-                        <td class="px-4 py-4">
+                        <td class="text-center px-4 py-4">
                             {{ $pago->referencia }}
                         </td>
 
-                        <td class="whitespace-nowrap px-4 py-4">
+                        <td class="text-center whitespace-nowrap px-4 py-4">
                             {{ $pago->poliza }}
                         </td>
 

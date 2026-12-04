@@ -19,10 +19,9 @@ return new class extends Migration
             $table->integer('n3');
             $table->integer('n4');
             $table->string('clave');
-            $table->longText('descripcion');
+            $table->longText('descripcion')->charset('utf8mb4');
             $table->integer('cuenta')->nullable();
             $table->boolean('auxiliar')->nullable();
-            $table->decimal('importe', 15, 2);
             $table->decimal('mes1', 15, 2);
             $table->decimal('mes2', 15, 2);
             $table->decimal('mes3', 15, 2);
@@ -35,7 +34,8 @@ return new class extends Migration
             $table->decimal('mes10', 15, 2);
             $table->decimal('mes11', 15, 2);
             $table->decimal('mes12', 15, 2);
-            $table->decimal('total', 15, 2);});
+            $table->decimal('total', 15, 2);
+            });
     }
 
     /**

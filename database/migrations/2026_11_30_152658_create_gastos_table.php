@@ -23,7 +23,7 @@ return new class extends Migration
             $table->decimal('importe', 15, 2);
             $table->date('fecha');
             $table->longText('referencia');
-            $table->string('poliza');
+            $table->string('poliza')->nullable();
             $table->string('tipo');
         });
     }
