@@ -2,108 +2,75 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use App\Models\Movimientos;
+use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
-
 
 class MovimientosSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        $movimientos_directos = database_path('seeders/data/a_movimientos_directos.csv');
-        $movimientos_indirectos = database_path('seeders/data/a_movimientos_indirectos.csv');
+        $this->importarCsv(database_path('seeders/data/a_movimientos_directos.csv'), 0);
+        $this->importarCsv(database_path('seeders/data/a_movimientos_indirectos.csv'), 1);
 
-        // Abre el archivo en modo lectura
-        $archivo_directos = fopen($movimientos_directos, 'r');
-
-        // Omite la primera fila si contiene los encabezados
-        $esPrimeraFila = true;
-
-        // IMPORTAR MOVIMIENTOS DIRECTOS
-        while (($fila = fgetcsv($archivo_directos, 1000, ',')) !== false) {
-            if ($esPrimeraFila) {
-                $esPrimeraFila = false;
-                continue;
-            }
-            // Quitar la coma del importe y convertirlo a float
-            $importeLimpio = (float) str_replace(',', '', $fila[21]);
-
-            // Convertir descripción a UTF-8 si es necesario
-            $descripcion = $fila[10];
-            $fecha = Carbon::createFromFormat('d/m/Y', $fila[2])->format('Y-m-d');
-
-
-            if (!mb_check_encoding($descripcion, 'UTF-8')) {
-                $descripcion = mb_convert_encoding(
-                    $descripcion,
-                    'UTF-8',
-                    'Windows-1252'
-                );
-            }
-
-            // Crea o actualiza el registro en la base de datos
-            Movimientos::Create(
-                [
-                    'area'     => $fila[21], //EXCEL
-                    'area_cuenta'      => $fila[23], //EXCEL
-                    'clave'      => $fila[21] . '-' . $fila[23],
-                    'numero'      => random_int(100000, 999999), // Genera un número aleatorio para el campo 'numero'
-                    'fecha'      => $fecha ,
-                    'importe'      => $importeLimpio ,
-                    'referencia'      => $descripcion ,
-                    'poliza'      => $fila[3]." ".$fila[4],
-                    'tipo'      => 0 //DIRECTO
-                ]
-            );
-        }
-        fclose($archivo_directos);
-                $archivo_indirectos = fopen($movimientos_indirectos, 'r');
-        // IMPORTAR MOVIMIENTOS INDIRECTOS
-                while (($fila = fgetcsv($archivo_indirectos, 1000, ',')) !== false) {
-            if ($esPrimeraFila) {
-                $esPrimeraFila = false;
-                continue;
-            }
-            // Quitar la coma del importe y convertirlo a float
-            $importeLimpio = (float) str_replace(',', '', $fila[21]);
-
-            // Convertir descripción a UTF-8 si es necesario
-            $descripcion = $fila[10];
-
-            if (!mb_check_encoding($descripcion, 'UTF-8')) {
-                $descripcion = mb_convert_encoding(
-                    $descripcion,
-                    'UTF-8',
-                    'Windows-1252'
-                );
-            }
-            $fecha = Carbon::createFromFormat('d/m/Y', $fila[2])->format('Y-m-d');
-            // Crea o actualiza el registro en la base de datos
-            Movimientos::Create(
-                [
-                    'area'     => $fila[21], //EXCEL
-                    'area_cuenta'      => $fila[23], //EXCEL
-                    'clave'      => $fila[21] . '-' . $fila[23],
-                    'numero'      => random_int(100000, 999999), // Genera un número aleatorio para el campo 'numero'
-                    'fecha'      => $fecha ,
-                    'importe'      => $importeLimpio ,
-                    'referencia'      => $descripcion ,
-                    'poliza'      => $fila[3]." ".$fila[4],
-                    'tipo'      => 1 //INDIRECTO
-                ]
-            );
-        }
-        fclose($archivo_indirectos);
-        // fclose($archivo_indirectos);
         $this->command->info('Datos del CSV importados correctamente.');
+    }
 
+    private function importarCsv(string $rutaArchivo, int $tipo): void
+    {
+        $archivo = fopen($rutaArchivo, 'r');
+        $esPrimeraFila = true;
+        $lote = [];
+        $ahora = now()->format('Y-m-d H:i:s');
 
+        while (($fila = fgetcsv($archivo, 0, ',')) !== false) {
+            // 1. Saltar encabezado (reiniciado en cada llamada)
+            if ($esPrimeraFila) {
+                $esPrimeraFila = false;
+                continue;
+            }
 
+            // 2. Saltar filas vacías al final del archivo o sin fecha
+            $rawFecha = trim($fila[2] ?? '', " \t\n\r\0\x0B\xEF\xBB\xBF'");
+            if ($rawFecha === '') {
+                continue;
+            }
 
+            $importeLimpio = (float) str_replace(',', '', $fila[21] ?? '0');
+
+            $descripcion = $fila[10] ?? '';
+            if (!mb_check_encoding($descripcion, 'UTF-8')) {
+                $descripcion = mb_convert_encoding($descripcion, 'UTF-8', 'Windows-1252');
+            }
+
+            $fecha = Carbon::createFromFormat('d/m/Y', $rawFecha)->format('Y-m-d');
+
+            $lote[] = [
+                'area'        => $fila[21],
+                'area_cuenta' => $fila[23],
+                'clave'       => $fila[21] . '-' . $fila[23],
+                'numero'      => random_int(100000, 999999),
+                'fecha'       => $fecha,
+                'importe'     => $importeLimpio,
+                'referencia'  => $descripcion,
+                'poliza'      => ($fila[3] ?? '') . ' ' . ($fila[4] ?? ''),
+                'tipo'        => $tipo,
+                'created_at'  => $ahora,
+                'updated_at'  => $ahora,
+            ];
+
+            // Insertar cada 150 filas (150 x 11 cols = 1,650 parámetros < límite 2,100 de SQL Server)
+            if (count($lote) === 150) {
+                DB::table('movimientos')->insert($lote);
+                $lote = [];
+            }
+        }
+
+        // Insertar el resto que quedó en el último bloque
+        if (!empty($lote)) {
+            DB::table('movimientos')->insert($lote);
+        }
+
+        fclose($archivo);
     }
 }
