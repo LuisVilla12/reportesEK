@@ -20,7 +20,6 @@ class MovimientosSeeder extends Seeder
 
         // Abre el archivo en modo lectura
         $archivo_directos = fopen($movimientos_directos, 'r');
-        $archivo_indirectos = fopen($movimientos_indirectos, 'r');
 
         // Omite la primera fila si contiene los encabezados
         $esPrimeraFila = true;
@@ -63,6 +62,7 @@ class MovimientosSeeder extends Seeder
             );
         }
         fclose($archivo_directos);
+                $archivo_indirectos = fopen($movimientos_indirectos, 'r');
         // IMPORTAR MOVIMIENTOS INDIRECTOS
                 while (($fila = fgetcsv($archivo_indirectos, 1000, ',')) !== false) {
             if ($esPrimeraFila) {
@@ -98,7 +98,7 @@ class MovimientosSeeder extends Seeder
                 ]
             );
         }
-        fclose($archivo_directos);
+        fclose($archivo_indirectos);
         // fclose($archivo_indirectos);
         $this->command->info('Datos del CSV importados correctamente.');
 
