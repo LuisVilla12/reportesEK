@@ -1,11 +1,8 @@
 <?php
 
 namespace App\Http\Controllers;
-
 use App\Http\Controllers\Controller;
-// Importar excel
 use Maatwebsite\Excel\Facades\Excel;
-
 use Illuminate\Support\Facades\DB;
 
 // Importar el Exportador
@@ -24,6 +21,7 @@ use App\Exports\CostoIndirecto6000Export;
 use App\Exports\CostoIndirecto1290Export;
 use App\Exports\RequisicionPagosExport;
 
+use App\Models\Reporte;
 use Illuminate\Http\Request;
 
 class AppController extends Controller
@@ -37,13 +35,22 @@ class AppController extends Controller
 
         $archivo = "exports/anticipo_proveedores_{$fecha}.xlsx";
 
-        Excel::queue(
-            new AnticipoProveedoresExport,
-            $archivo,
-            'local'
-        );
+// Crear registro
+$reporte = Reporte::create([
+    'user_id' => auth()->id(),
+    'nombre' => 'Anticipo de proveedores',
+    'archivo' => $archivo,
+    'estado' => 'pendiente',
+    'parametros' => [],
+    'error' => null
+]);
 
-
+// Iniciar cola
+Excel::queue(
+    new AnticipoProveedoresExport($reporte->id),
+    $archivo,
+    'local'
+);
         return back()->with(
             'success',
             'La exportación se está generando. Te notificaremos cuando esté lista.'
@@ -79,8 +86,19 @@ class AppController extends Controller
 
         $archivo = "exports/otros_cargos_{$fecha}.xlsx";
 
+        // Crear registro
+$reporte = Reporte::create([
+    'user_id' => auth()->id(),
+    'nombre' => 'Otros cargos',
+    'archivo' => $archivo,
+    'estado' => 'pendiente',
+    'parametros' => [],
+    'error' => null
+]);
+
+
         Excel::queue(
-            new OtrosCargosExport,
+            new OtrosCargosExport($reporte->id),
             $archivo,
             'local'
         );

@@ -10,6 +10,12 @@ use Illuminate\Database\Query\Builder;
 
 class OtrosCargosExport implements  FromQuery,WithHeadings, WithColumnWidths,ShouldQueue
 {
+  protected $reporteId;
+
+    public function __construct($reporteId)
+    {
+        $this->reporteId = $reporteId;
+    }
     public function query(): Builder
     {
         return DB::connection('sqlsrv')
@@ -51,6 +57,23 @@ class OtrosCargosExport implements  FromQuery,WithHeadings, WithColumnWidths,Sho
             'K' => 15, // Precio
             'L' => 15, // Cantidad
             'M' => 15, // Fecha
+        ];
+    }
+      public function registerEvents(): array
+    {
+        return [
+            BeforeExport::class => function (BeforeExport $event) {
+                Reporte::where('id', $this->reporteId)
+                    ->update(['estado' => 'procesando']);
+            },
+
+            AfterExport::class => function (AfterExport $event) {
+                Reporte::where('id', $this->reporteId)
+                    ->update([
+                        'estado' => 'completado',
+                        'error' => null
+                    ]);
+            },
         ];
     }
 }

@@ -11,6 +11,13 @@ use Illuminate\Database\Query\Builder;
 
 class AnticipoProveedoresExport implements  FromQuery,WithHeadings, WithColumnWidths,ShouldQueue
 {
+     protected $reporteId;
+
+    public function __construct($reporteId)
+    {
+        $this->reporteId = $reporteId;
+    }
+
     public function query(): Builder
     {
         return DB::connection('sqlsrv')
@@ -72,6 +79,23 @@ class AnticipoProveedoresExport implements  FromQuery,WithHeadings, WithColumnWi
             'U' => 20, // Monto deductivas
             'V' => 20, // Max estimulación
             'W' => 20, // Estimado
+        ];
+    }
+     public function registerEvents(): array
+    {
+        return [
+            BeforeExport::class => function (BeforeExport $event) {
+                Reporte::where('id', $this->reporteId)
+                    ->update(['estado' => 'procesando']);
+            },
+
+            AfterExport::class => function (AfterExport $event) {
+                Reporte::where('id', $this->reporteId)
+                    ->update([
+                        'estado' => 'completado',
+                        'error' => null
+                    ]);
+            },
         ];
     }
 }
