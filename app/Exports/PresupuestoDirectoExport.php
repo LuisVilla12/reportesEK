@@ -12,11 +12,14 @@ use Illuminate\Database\Query\Builder;
 class PresupuestoDirectoExport implements FromQuery, WithHeadings, WithColumnWidths, ShouldQueue {
     private $mes;
     private $anio;
+      protected $reporteId;
 
-    public function __construct($mes, $anio)
+
+    public function __construct($mes, $anio, $reporteId)
     {
         $this->mes=$mes;
         $this->anio=$anio;
+        $this->reporteId = $reporteId;
     }
 
 public function query(): Builder

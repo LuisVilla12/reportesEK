@@ -13,7 +13,7 @@ use Illuminate\Database\Query\Builder;
 class OtrosCargosExport implements  FromQuery,WithHeadings, WithColumnWidths,ShouldQueue{
   protected $reporteId;
 
-    public function __construct($reporteId)
+  public function __construct($reporteId)
     {
         $this->reporteId = $reporteId;
     }

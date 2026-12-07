@@ -13,7 +13,12 @@ use Illuminate\Database\Query\Builder;
 
 
 class DiferenciaSaldosClientesExport implements FromQuery,WithHeadings, WithColumnWidths,ShouldQueue{
+  protected $reporteId;
 
+  public function __construct($reporteId)
+    {
+        $this->reporteId = $reporteId;
+    }
     public function query(): Builder
 {
     return DB::connection('sqlsrv')

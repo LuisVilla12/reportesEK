@@ -13,11 +13,13 @@ class FondoGarantiaContratistaExport implements FromQuery,WithHeadings, WithColu
 {
      private $proveedor;
     private $cc;
+    private $reporteId;
 
-    public function __construct($proveedor, $cc)
+    public function __construct($proveedor, $cc, $reporteId)
     {
         $this->proveedor=$proveedor;
         $this->cc=$cc;
+        $this->reporteId=$reporteId;
     }
     public function query(): Builder
     {

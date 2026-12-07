@@ -14,10 +14,14 @@ class PresupuestoIndirectoExport implements  FromQuery, WithHeadings, WithColumn
     private $mes;
     private $anio;
 
-    public function __construct($mes, $anio)
+      protected $reporteId;
+
+
+    public function __construct($mes, $anio, $reporteId)
     {
         $this->mes=$mes;
         $this->anio=$anio;
+        $this->reporteId=$reporteId;
     }
 
 

@@ -12,12 +12,15 @@ class PostventaExport implements FromQuery, WithHeadings, WithColumnWidths, Shou
 {
     protected $mes;
   protected $anio;
+    protected $reporteId;
 
 
-    public function __construct($mes, $anio)
+
+    public function __construct($mes, $anio, $reporteId)
 {
     $this->mes = $mes;
     $this->anio = $anio;
+    $this->reporteId = $reporteId;
 }
  public function query(): Builder
 {

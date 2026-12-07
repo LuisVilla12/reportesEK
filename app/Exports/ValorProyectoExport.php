@@ -14,10 +14,13 @@ use Illuminate\Database\Query\Builder;
 class ValorProyectoExport implements FromQuery,WithHeadings, WithColumnWidths,ShouldQueue
 {
     private $id;
+      protected $reporteId;
 
-     public function __construct($id)
+     public function __construct($id, $reporteId)
     {
-        $this->id=$id;
+    $this->id=$id;
+    $this->reporteId = $reporteId;
+
     }
 
     public function query(): Builder

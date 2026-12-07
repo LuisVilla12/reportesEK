@@ -12,11 +12,13 @@ use Illuminate\Database\Query\Builder;
 class RequisicionPagosExport implements FromQuery, WithHeadings, WithColumnWidths, ShouldQueue
 {
     protected $fecha;
+    protected $reporteId;
 
 
-    public function __construct($fecha)
+    public function __construct($fecha, $reporteId)
 {
     $this->fecha = $fecha;
+    $this->reporteId = $reporteId;
 }
 
     public function query(): Builder

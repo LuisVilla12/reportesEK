@@ -14,13 +14,15 @@ use Illuminate\Support\Collection;
 class CostoIndirecto1290Export implements FromCollection, WithHeadings, WithColumnWidths, ShouldQueue{
     private $mes;
     private $anio;
+    private $reporteId;
 private $resultados;
 
 
-    public function __construct($mes, $anio)
+    public function __construct($mes, $anio, $reporteId)
     {
         $this->mes=$mes;
         $this->anio=$anio;
+        $this->reporteId=$reporteId;
 
         $this->resultados = DB::connection('sqlsrv')->select(
             'EXEC dbo.sp_Costos_Indirectos_1290 @Mes = ?, @Anio = ?',

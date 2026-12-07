@@ -15,11 +15,13 @@ class CostoDirectoExport implements FromCollection, WithHeadings, WithColumnWidt
     private $resultados;
     private $mes;
     private $anio;
+    private $reporteId;
 
-    public function __construct($mes, $anio)
+    public function __construct($mes, $anio, $reporteId)
     {
         $this->mes=$mes;
         $this->anio=$anio;
+        $this->reporteId=$reporteId;
         $this->resultados = DB::connection('sqlsrv')->select(
             'EXEC dbo.sp_Declaracion_Costos_Indirectos @Mes = ?, @Anio = ?',
             [$mes,$anio]
