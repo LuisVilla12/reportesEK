@@ -1,9 +1,9 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Support\Facades\DB;
 
 // Importar el Exportador
 use App\Exports\DiferenciaSaldosClientesExport;
@@ -35,29 +35,30 @@ class AppController extends Controller
 
         $archivo = "exports/anticipo_proveedores_{$fecha}.xlsx";
 
-// Crear registro
-$reporte = Reporte::create([
-    'user_id' => auth()->id(),
-    'nombre' => 'Anticipo de proveedores',
-    'archivo' => $archivo,
-    'estado' => 'pendiente',
-    'parametros' => [],
-    'error' => null
-]);
+        // Crear registro
+        $reporte = Reporte::create([
+            'user_id' => auth()->id(),
+            'nombre' => 'Anticipo de proveedores',
+            'archivo' => $archivo,
+            'estado' => 'pendiente',
+            'parametros' => [],
+            'error' => null
+        ]);
 
-// Iniciar cola
-Excel::queue(
-    new AnticipoProveedoresExport($reporte->id),
-    $archivo,
-    'local'
-);
+        // Iniciar cola
+        Excel::queue(
+            new AnticipoProveedoresExport($reporte->id),
+            $archivo,
+            'public'
+        );
+
         return back()->with(
             'success',
             'La exportación se está generando. Te notificaremos cuando esté lista.'
         );
     }
     // NO SOLICITA NADA
-     public function diferenciaSaldosClientes()
+    public function diferenciaSaldosClientes()
     {
         // Inicio de la cola
 
@@ -65,10 +66,19 @@ Excel::queue(
 
         $archivo = "exports/diferencia_saldos_{$fecha}.xlsx";
 
+         $reporte = Reporte::create([
+            'user_id' => auth()->id(),
+            'nombre' => 'Diferencia de saldos de clientes',
+            'archivo' => $archivo,
+            'estado' => 'pendiente',
+            'parametros' => [],
+            'error' => null
+        ]);
+
         Excel::queue(
             new DiferenciaSaldosClientesExport,
             $archivo,
-            'local'
+            'public'
         );
 
 
@@ -87,20 +97,20 @@ Excel::queue(
         $archivo = "exports/otros_cargos_{$fecha}.xlsx";
 
         // Crear registro
-$reporte = Reporte::create([
-    'user_id' => auth()->id(),
-    'nombre' => 'Otros cargos',
-    'archivo' => $archivo,
-    'estado' => 'pendiente',
-    'parametros' => [],
-    'error' => null
-]);
+        $reporte = Reporte::create([
+            'user_id' => auth()->id(),
+            'nombre' => 'Otros cargos',
+            'archivo' => $archivo,
+            'estado' => 'pendiente',
+            'parametros' => [],
+            'error' => null
+        ]);
 
 
         Excel::queue(
             new OtrosCargosExport($reporte->id),
             $archivo,
-            'local'
+            'public'
         );
 
 
@@ -111,11 +121,11 @@ $reporte = Reporte::create([
     }
 
     // SOLICITAN INFO
-      public function programacionPagosContables(Request $request)
+    public function programacionPagosContables(Request $request)
     {
         $request->validate([
-        'fecha' => 'required|date',
-    ]);
+            'fecha' => 'required|date',
+        ]);
 
         $fecha = now()->format('Y-m-d_H-i-s');
 
@@ -124,7 +134,7 @@ $reporte = Reporte::create([
         Excel::queue(
             new ProgramacionPagosExport($request->fecha),
             $archivo,
-            'local'
+            'public'
         );
 
 
@@ -133,26 +143,26 @@ $reporte = Reporte::create([
             'La exportación se está generando. Te notificaremos cuando esté lista.'
         );
     }
-       public function reportePostventa(Request $request)
+    public function reportePostventa(Request $request)
     {
-          $request->validate([
-        'mes' => 'required|integer|min:1|max:12',
-        'anio' => 'required|integer|min:2000|max:2100',
-    ]);
+        $request->validate([
+            'mes' => 'required|integer|min:1|max:12',
+            'anio' => 'required|integer|min:2000|max:2100',
+        ]);
         // Inicio de la cola
         $fecha = now()->format('Y-m-d_H-i-s');
         $archivo = "exports/reporte_postventa_{$fecha}.xlsx";
 
         Excel::queue(
-            new PostventaExport($request->mes,$request->anio),
+            new PostventaExport($request->mes, $request->anio),
             $archivo,
-            'local'
+            'public'
         );
         $archivo2 = "exports/reporte_clientes_entregados_{$fecha}.xlsx";
         Excel::queue(
             new ClientesEntregadosExport,
             $archivo2,
-            'local'
+            'public'
         );
 
         return back()->with(
@@ -173,7 +183,7 @@ $reporte = Reporte::create([
         Excel::queue(
             new ValorProyectoExport($request->id),
             $archivo,
-            'local'
+            'public'
         );
 
 
@@ -185,11 +195,11 @@ $reporte = Reporte::create([
 
     public function fondoGarantiaConstratista(Request $request)
     {
-         //
+        //
         $request->validate([
-        'proveedor' => 'required',
-        'cc' => 'required',
-    ]);
+            'proveedor' => 'required',
+            'cc' => 'required',
+        ]);
 
 
         $fecha = now()->format('Y-m-d_H-i-s');
@@ -197,9 +207,9 @@ $reporte = Reporte::create([
         $archivo = "exports/fondo_garantia_{$fecha}.xlsx";
 
         Excel::queue(
-            new FondoGarantiaContratistaExport($request->proveedor,$request->cc),
+            new FondoGarantiaContratistaExport($request->proveedor, $request->cc),
             $archivo,
-            'local'
+            'public'
         );
         return back()->with(
             'success',
@@ -207,13 +217,13 @@ $reporte = Reporte::create([
         );
     }
 
-     public function presupuesto(Request $request)
+    public function presupuesto(Request $request)
     {
         // Inicio de la cola
         $request->validate([
-        'mes' => 'required|integer|min:1|max:12',
-        'anio' => 'required|integer|min:2000|max:2100',
-    ]);
+            'mes' => 'required|integer|min:1|max:12',
+            'anio' => 'required|integer|min:2000|max:2100',
+        ]);
 
         $fecha = now()->format('Y-m-d_H-i-s');
 
@@ -221,14 +231,14 @@ $reporte = Reporte::create([
         $archivo2 = "exports/presupuesto_indirecto_{$fecha}.xlsx";
 
         Excel::queue(
-            new PresupuestoDirectoExport($request->mes,$request->anio),
+            new PresupuestoDirectoExport($request->mes, $request->anio),
             $archivo,
-            'local'
+            'public'
         );
         Excel::queue(
-            new PresupuestoIndirectoExport($request->mes,$request->anio),
+            new PresupuestoIndirectoExport($request->mes, $request->anio),
             $archivo2,
-            'local'
+            'public'
         );
         return back()->with(
             'success',
@@ -236,63 +246,89 @@ $reporte = Reporte::create([
         );
     }
 
-    public function costoDirecto(Request $request){
+    public function costoDirecto(Request $request)
+    {
 
-    $request->validate([
-        'mes' => 'required|integer|min:1|max:12',
-        'anio' => 'required|integer|min:2000|max:2100',
-    ]);
+        $request->validate([
+            'mes' => 'required|integer|min:1|max:12',
+            'anio' => 'required|integer|min:2000|max:2100',
+        ]);
 
-    $fecha = now()->format('Y-m-d_H-i-s');
-    $archivo = "exports/costo_indirecto_1292-1294_{$fecha}.xlsx";
-    $archivo2 = "exports/costo_indirecto_6000-6001_{$fecha}.xlsx";
-    $archivo3 = "exports/costo_indirecto_1290_{$fecha}.xlsx";
+        $fecha = now()->format('Y-m-d_H-i-s');
+        $archivo = "exports/costo_indirecto_1292-1294_{$fecha}.xlsx";
+        $archivo2 = "exports/costo_indirecto_6000-6001_{$fecha}.xlsx";
+        $archivo3 = "exports/costo_indirecto_1290_{$fecha}.xlsx";
 
-    Excel::queue(
-        new CostoDirectoExport($request->mes,$request->anio),
-        $archivo,
-        'local'
-    );
-    Excel::queue(
-        new CostoIndirecto6000Export($request->mes,$request->anio),
-        $archivo2,
-        'local'
-    );
-    Excel::queue(
-        new CostoIndirecto1290Export($request->mes,$request->anio),
-        $archivo3,
-        'local'
-    );
-
-   return back()->with(
-            'success',
-            'La exportación se está generando. Te notificaremos cuando esté lista.'
+        Excel::queue(
+            new CostoDirectoExport($request->mes, $request->anio),
+            $archivo,
+            'public'
         );
-}
+        Excel::queue(
+            new CostoIndirecto6000Export($request->mes, $request->anio),
+            $archivo2,
+            'public'
+        );
+        Excel::queue(
+            new CostoIndirecto1290Export($request->mes, $request->anio),
+            $archivo3,
+            'public'
+        );
 
-// SOLICITA FECHA
-    public function requisicionPagos(Request $request){
-    $request->validate([
-        'fecha' => 'required|date',
-    ]);
-
-    $fecha = now()->format('Y-m-d_H-i-s');
-    $archivo = "exports/requisicion_pagos_{$fecha}.xlsx";
-
-    Excel::queue(
-        new RequisicionPagosExport($request->fecha),
-        $archivo,
-        'local'
-    );
-
-    return back()->with(
+        return back()->with(
             'success',
             'La exportación se está generando. Te notificaremos cuando esté lista.'
         );
     }
 
-    Public function menu()
+    // SOLICITA FECHA
+    public function requisicionPagos(Request $request)
+    {
+        $request->validate([
+            'fecha' => 'required|date',
+        ]);
+
+        $fecha = now()->format('Y-m-d_H-i-s');
+        $archivo = "exports/requisicion_pagos_{$fecha}.xlsx";
+
+        Excel::queue(
+            new RequisicionPagosExport($request->fecha),
+            $archivo,
+            'public'
+        );
+
+        return back()->with(
+            'success',
+            'La exportación se está generando. Te notificaremos cuando esté lista.'
+        );
+    }
+
+
+    // FINANCIERO
+    public function menu()
     {
         return view('menu');
+    }
+
+    public function catalogos()
+    {
+        return view('catalogos');
+    }
+
+    // Descarga de reportes
+    public function reportes()
+    {
+        $reportes = Reporte::where('user_id', auth()->id())
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+
+        return view('reportes.index', compact('reportes'));
+    }
+
+    public function descargar(Reporte $reporte)
+    {
+        $ruta = storage_path('app/public/' . $reporte->archivo);
+        return response()->download($ruta);
+
     }
 }

@@ -14,7 +14,7 @@
             </p>
         </div>
 
-        @if (session('success'))
+        {{-- @if (session('success'))
             <script>
                 notyf.success(@json(session('success')));
             </script>
@@ -24,12 +24,12 @@
             <script>
                 notyf.error(@json(session('error')));
             </script>
-        @endif
+        @endif --}}
 
         <form action="{{ route('pagos.store') }}" method="POST" class="p-6">
             @csrf
 
-            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
                 <!-- Fecha -->
                 <div>
                     <label for="fecha" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -43,47 +43,70 @@
                 </div>
                 <!-- Tipo de gasto -->
                 <div>
-                    <label for="p1" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                        Tipo de gasto
+                    <label for="clasificacion" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                        Clasificación
                     </label>
-                    <select name="p1"
+                    <select name="clasificacion"
                         class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
                         <option disabled selected>Sin seleccionar</option>
-                        <option value="0">Directo</option>
-                        <option value="1">Indirecto</option>
+                        <option value="D">Directo</option>
+                        <option value="I">Indirecto</option>
                     </select>
-                    @error('p1')
+                    @error('clasificacion')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <!-- Tipo de movimiento -->
                 <div>
-                    <label for="p2" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label for="tipo_movimiento" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Tipo de movimiento
                     </label>
-                    <select name="p2"
+                    <select name="tipo_movimiento"
                         class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
                         <option disabled selected>Sin seleccionar</option>
-                        <option value="0">Ingreso</option>
-                        <option value="1">Egreso</option>
+                        <option value="I">Ingreso</option>
+                        <option value="E">Egreso</option>
                     </select>
-                    @error('p2')
+                    @error('tipo_movimiento')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
-                <!-- Dirección -->
                 <div>
-                    <label for="direccion" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label for="presupuesto" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                        Presupuesto
+                    </label>
+                    <select name="presupuesto"
+                        class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                        <option disabled selected>Sin seleccionar</option>
+                        <option value="True">Si</option>
+                        <option value="False">No</option>
+                    </select>
+                    @error('presupuesto')
+                        <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
+                <!-- Area -->
+                <div>
+                    <label for="area" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Dirección
                     </label>
-                    <input type="int" name="direccion" id="direccion" value="{{ old('direccion') }}" required
+                    <input type="int" name="area" id="area" value="{{ old('area') }}" required
                         class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
-                    @error('direccion')
+                    @error('area')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
-
+                <div>
+                    <label for="area_cuenta" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                        Gasto
+                    </label>
+                    <input type="text" name="area_cuenta" id="area_cuenta" value="{{ old('area_cuenta') }}" required
+                        class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                    @error('area_cuenta')
+                        <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
                 <!-- CC -->
                 <div>
                     <label for="cc" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -96,19 +119,8 @@
                     @enderror
                 </div>
 
-                <div>
-                    <label for="numero" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                        Número
-                    </label>
-                    <input type="text" name="numero" id="numero" value="{{ old('numero') }}" required
-                        class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
-                    @error('numero')
-                        <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
-                    @enderror
-                </div>
-
                 <!-- Referencia -->
-                <div class="col-span-2">
+                <div class="col-span-3">
                     <label for="referencia" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Concepto:
                     </label>
@@ -120,18 +132,7 @@
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
-                {{-- <!-- Clave -->
-            <div>
-                <label for="clave" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Clave
-                </label>
-                <input type="text" name="clave" id="clave"
-                    value="{{ old('clave') }}" required
-                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
-                @error('clave')
-                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
-                @enderror
-            </div> --}}
+
 
                 <!-- Importe -->
                 <div>
@@ -149,20 +150,6 @@
                     @enderror
                 </div>
 
-
-
-                <!-- Póliza -->
-                {{-- <div>
-                <label for="poliza" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Póliza
-                </label>
-                <input type="text" name="poliza" id="poliza"
-                    value="{{ old('poliza') }}"
-                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
-                @error('poliza')
-                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
-                @enderror
-            </div> --}}
 
             </div>
 

@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call([
+            CentrosSeeder::class,
             MovimientosSeeder::class,
             DirectosSeeder::class,
             IndirectosSeeder::class,

@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Exports;
+use App\Models\Reporte;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithColumnWidths;
@@ -8,19 +9,21 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Illuminate\Database\Query\Builder;
 
-class OtrosCargosExport implements  FromQuery,WithHeadings, WithColumnWidths,ShouldQueue
-{
+
+class OtrosCargosExport implements  FromQuery,WithHeadings, WithColumnWidths,ShouldQueue{
   protected $reporteId;
 
     public function __construct($reporteId)
     {
         $this->reporteId = $reporteId;
     }
+
     public function query(): Builder
     {
         return DB::connection('sqlsrv')
             ->table('otros_cargos');
     }
+
 
     public function headings(): array
     {
@@ -57,23 +60,6 @@ class OtrosCargosExport implements  FromQuery,WithHeadings, WithColumnWidths,Sho
             'K' => 15, // Precio
             'L' => 15, // Cantidad
             'M' => 15, // Fecha
-        ];
-    }
-      public function registerEvents(): array
-    {
-        return [
-            BeforeExport::class => function (BeforeExport $event) {
-                Reporte::where('id', $this->reporteId)
-                    ->update(['estado' => 'procesando']);
-            },
-
-            AfterExport::class => function (AfterExport $event) {
-                Reporte::where('id', $this->reporteId)
-                    ->update([
-                        'estado' => 'completado',
-                        'error' => null
-                    ]);
-            },
         ];
     }
 }

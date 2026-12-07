@@ -17,10 +17,21 @@
                     </x-nav-link>
                 </div>
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('app.menu')" :active="request()->routeIs('app.menu')">
-                        {{ __('Menu') }}
+                    <x-nav-link :href="route('reportes.index')" :active="request()->routeIs('reportes.index')">
+                        {{ __('Mis reportes') }}
                     </x-nav-link>
                 </div>
+                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                    <x-nav-link :href="route('app.catalogos')" :active="request()->routeIs(['app.catalogos', 'centros.index'])">
+                        {{ __('Catálogos') }}
+                    </x-nav-link>
+                </div>
+                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                    <x-nav-link :href="route('app.menu')" :active="request()->routeIs(['app.menu', 'indirecto.index','directo.index','pagos.index','pagos.create','pagos.store'])">
+                        {{ __('Financiero') }}
+                    </x-nav-link>
+                </div>
+
             </div>
 
             <!-- Settings Dropdown -->

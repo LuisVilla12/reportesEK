@@ -19,6 +19,7 @@ class Gasto extends Model
         'presupuesto',
         'saldo_inicial',
         'saldo_final',
+        'cc',
         'clasificacion',
     ];
 }

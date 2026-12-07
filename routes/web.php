@@ -6,6 +6,7 @@ use App\Http\Controllers\AppController;
 use App\Http\Controllers\DirectoController;
 use App\Http\Controllers\GastoController;
 use App\Http\Controllers\IndirectoController;
+use App\Http\Controllers\CentroController;
 
 Route::get('/', function () {
     return view('auth.login');
@@ -56,16 +57,24 @@ Route::get('/reportes/componente-inflacionario', [AppController::class, 'compone
 //Vale de salida
 Route::get('/reportes/vale-salida', [AppController::class, 'valeSalida'])->name('reportes.vale-salida');
 
+
+Route::get('/reportes', [AppController::class, 'reportes'])->name('reportes.index');
+Route::get('/reportes/{reporte}/descargar', [AppController::class, 'descargar'])->name('reportes.descargar');
+
+//Catalogos Financiero
 Route::get('/menu', [AppController::class, 'menu'])->name('app.menu');
+Route::get('/catalogo/directo', [DirectoController::class, 'index'])->name('directo.index');
+Route::get('/catalogo/indirecto', [IndirectoController::class, 'index'])->name('indirecto.index');
+
 
 //Pagos
 Route::get('/gastos', [GastoController::class, 'index'])->name('pagos.index');
 Route::get('/registro-pago', [GastoController::class, 'create'])->name('pagos.create');
 Route::post('/registro-pago', [GastoController::class, 'store'])->name('pagos.store');
 
-//Catalogos
-Route::get('/catalogo/directo', [DirectoController::class, 'index'])->name('directo.index');
-Route::get('/catalogo/indirecto', [IndirectoController::class, 'index'])->name('indirecto.index');
+//Catalogos EK
+Route::get('/catalogo/centros', [CentroController::class, 'index'])->name('centros.index');
+Route::get('/catalogos', [AppController::class, 'catalogos'])->name('app.catalogos');
 
 
 require __DIR__.'/auth.php';

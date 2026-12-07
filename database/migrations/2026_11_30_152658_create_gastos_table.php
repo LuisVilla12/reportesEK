@@ -17,15 +17,16 @@ return new class extends Migration
             $table->integer('area');
             $table->integer('area_cuenta');
             $table->string('clave');
-            $table->integer('numero');
+            $table->integer('numero')->nullable();
             $table->date('fecha');
             $table->decimal('importe', 15, 2);
             $table->longText('referencia');
             $table->string('poliza')->nullable();
             $table->string('tipo_movimiento');
             $table->boolean('presupuesto');
-            $table->decimal('saldo_inicial', 15, 2);
-            $table->decimal('saldo_final', 15, 2);
+            $table->decimal('saldo_inicial', 15, 2)->nullable();
+            $table->decimal('saldo_final', 15, 2)->nullable();
+            $table->integer('cc');
             $table->string('clasificacion');
         });
     }

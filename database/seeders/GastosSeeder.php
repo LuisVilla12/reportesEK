@@ -69,7 +69,8 @@ class GastosSeeder extends Seeder
                 'presupuesto' => $presupuesto,
                 'saldo_inicial' => $saldoInicial,
                 'saldo_final' => $saldoFinal,
-                'clasificacion' => $fila[14],
+                'cc' => $fila[14],
+                'clasificacion' => $fila[16],
             ]);
         }
 

@@ -50,27 +50,30 @@ public function index(Request $request)
         //Validacion
 
         $request->validate([
+            'area'=>['required'],
+            'area_cuenta'=>['required'],
             'fecha' =>['required'],
-            'p1'=>['required'],
-            'p2'=>['required'],
-            'direccion'=>['required'],
-            'cc'=>['required'],
-            'numero'=>['required'],
-            'referencia'=>['required'],
             'importe'=>['required'],
+            'referencia'=>['required'],
+            'tipo_movimiento'=>['required'],
+            'presupuesto'=>['required'],
+            'cc'=>['required'],
+            'clasificacion'=>['required'],
         ]);
 
         Gasto::create([
+            'area'=>$request->area,
+            'area_cuenta'=>$request->area_cuenta,
+            'clave'=>$request->area ."-" . $request->area_cuenta,
+            'numero'=>1,
             'fecha'=>$request->fecha,
-            'p1'=>$request->p1,
-            'p2'=>$request->p2,
-            'direccion'=>$request->direccion,
-            'cc'=>$request->cc,
-            'numero'=>$request->numero,
-            'referencia'=>$request->referencia,
             'importe'=>$request->importe,
+            'referencia'=>$request->referencia,
             'poliza'=>'0',
-            'clave'=>$request->direccion ."-" . $request->cc,
+            'tipo_movimiento'=>$request->tipo_movimiento,
+            'presupuesto'=>$request->presupuesto,
+            'cc'=>$request->cc,
+            'clasificacion'=>$request->clasificacion,
             ]
         );
 
