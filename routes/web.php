@@ -13,74 +13,60 @@ Route::get('/', function () {
     return view('auth.login');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/mis-reportes', [AppController::class, 'reportes'])->name('reporte.index');
+    Route::get('/reportes/{reporte}/descargar', [AppController::class, 'descargar'])->name('reportes.descargar');
+    Route::get('/catalogos', [AppController::class, 'catalogos'])->name('app.catalogos');
+    Route::get('/catalogo/centros', [CentroController::class, 'index'])->name('centros.index');
 });
 
 
 
-Route::get('/reportes', [AppController::class, 'index'])->name('reportes');
+Route::middleware(['auth', 'tipo:9'])->group(function () {
+    Route::get('/usuarios', [RegisteredUserController::class, 'index'])->name('users.index');
+});
 
+Route::middleware(['auth', 'tipo:0,1'])->group(function () {
+    Route::get('/dashboard', function () {return view('dashboard');})->middleware(['auth', 'verified'])->name('dashboard');
+    Route::get('/reportes', [AppController::class, 'index'])->name('reportes');
+    // Reportes Mago
+    Route::get('/reportes/diferencia-saldos-clientes', [AppController::class, 'diferenciaSaldosClientes'])->name('reportes.diferencia-saldos-clientes');
+    // Reportes Nancy
+    Route::get('/reportes/anticipo-proveedores', [AppController::class, 'anticipoProveedores'])->name('reportes.anticipo-proveedores');
+    Route::get('/reportes/otros-cargos', [AppController::class, 'otrosCargos'])->name('reportes.otros-cargos');
+    Route::get('/reportes/programacion-pagos-contables', [AppController::class, 'programacionPagosContables'])->name('reportes.programacion-pagos');
+    //Reporte Postventa
+    Route::get('/reportes/reporte-postventa', [AppController::class, 'reportePostventa'])->name('reportes.reporte-postventa');
+    //Valor Proyecto
+    Route::get('/reportes/valor-proyecto', [AppController::class, 'valorProyecto'])->name('reportes.valor-proyecto');
+    //Fondo de garantia
+    Route::get('/reportes/fondo-garantia-contratista', [AppController::class, 'fondoGarantiaConstratista'])->name('reportes.fondo-garantia-contratista');
+    //Presupuestos
+    Route::get('/reportes/presupuestos', [AppController::class, 'presupuesto'])->name('reportes.presupuestos');
+    //Costos directos
+    Route::get('/reportes/costos-directos', [AppController::class, 'costoDirecto'])->name('reportes.costos-directos');
+    //Requisición de pagos
+    Route::get('/reportes/requisicion-pagos', [AppController::class, 'requisicionPagos'])->name('reportes.requisicion-pagos');
+    //Componente inflacionario
+    Route::get('/reportes/componente-inflacionario', [AppController::class, 'componenteInflacionario'])->name('reportes.componente-finlacionario');
+    //Vale de salida
+    Route::get('/reportes/vale-salida', [AppController::class, 'valeSalida'])->name('reportes.vale-salida');
+});
 
-// Reportes Mago
-Route::get('/reportes/diferencia-saldos-clientes', [AppController::class, 'diferenciaSaldosClientes'])->name('reportes.diferencia-saldos-clientes');
-// Reportes Nancy
-Route::get('/reportes/anticipo-proveedores', [AppController::class, 'anticipoProveedores'])->name('reportes.anticipo-proveedores');
-Route::get('/reportes/otros-cargos', [AppController::class, 'otrosCargos'])->name('reportes.otros-cargos');
-Route::get('/reportes/programacion-pagos-contables', [AppController::class, 'programacionPagosContables'])->name('reportes.programacion-pagos');
+Route::middleware(['auth', 'tipo:1,2'])->group(function () {
+    Route::get('/menu', [AppController::class, 'menu'])->name('app.menu');
+    Route::get('/catalogo/directo', [DirectoController::class, 'index'])->name('directo.index');
+    Route::get('/catalogo/indirecto', [IndirectoController::class, 'index'])->name('indirecto.index');
+    Route::get('/gastos', [GastoController::class, 'index'])->name('pagos.index');
 
-//Reporte Postventa
-Route::get('/reportes/reporte-postventa', [AppController::class, 'reportePostventa'])->name('reportes.reporte-postventa');
+});
 
-//Valor Proyecto
-Route::get('/reportes/valor-proyecto', [AppController::class, 'valorProyecto'])->name('reportes.valor-proyecto');
-
-//Fondo de garantia
-Route::get('/reportes/fondo-garantia-contratista', [AppController::class, 'fondoGarantiaConstratista'])->name('reportes.fondo-garantia-contratista');
-
-
-//Presupuestos
-Route::get('/reportes/presupuestos', [AppController::class, 'presupuesto'])->name('reportes.presupuestos');
-
-
-//Costos directos
-Route::get('/reportes/costos-directos', [AppController::class, 'costoDirecto'])->name('reportes.costos-directos');
-
-//Requisición de pagos
-Route::get('/reportes/requisicion-pagos', [AppController::class, 'requisicionPagos'])->name('reportes.requisicion-pagos');
-
-//Componente inflacionario
-Route::get('/reportes/componente-inflacionario', [AppController::class, 'componenteInflacionario'])->name('reportes.componente-finlacionario');
-
-//Vale de salida
-Route::get('/reportes/vale-salida', [AppController::class, 'valeSalida'])->name('reportes.vale-salida');
-
-
-Route::get('/reportes', [AppController::class, 'reportes'])->name('reportes.index');
-Route::get('/reportes/{reporte}/descargar', [AppController::class, 'descargar'])->name('reportes.descargar');
-
-//Catalogos Financiero
-Route::get('/menu', [AppController::class, 'menu'])->name('app.menu');
-Route::get('/catalogo/directo', [DirectoController::class, 'index'])->name('directo.index');
-Route::get('/catalogo/indirecto', [IndirectoController::class, 'index'])->name('indirecto.index');
-
-//Pagos
-Route::get('/gastos', [GastoController::class, 'index'])->name('pagos.index');
-Route::get('/registro-pago', [GastoController::class, 'create'])->name('pagos.create');
-Route::post('/registro-pago', [GastoController::class, 'store'])->name('pagos.store');
-
-//Catalogos EK
-Route::get('/catalogo/centros', [CentroController::class, 'index'])->name('centros.index');
-Route::get('/catalogos', [AppController::class, 'catalogos'])->name('app.catalogos');
-
-// Usuarios
-Route::get('/usuarios', [RegisteredUserController::class, 'index'])->name('users.index');
-
-
-require __DIR__.'/auth.php';
+Route::middleware(['auth', 'tipo:2'])->group(function () {
+    Route::get('/registro-pago', [GastoController::class, 'create'])->name('pagos.create');
+    Route::post('/registro-pago', [GastoController::class, 'store'])->name('pagos.store');
+});
+require __DIR__ . '/auth.php';

@@ -27,7 +27,11 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $request->session()->regenerate();
-
+        if (Auth::user()->esTipo(0, 1)) {
+            return redirect()->intended(route('dashboard', absolute: false));
+        } else {
+            return redirect()->route('app.menu');
+        }
         return redirect()->intended(route('dashboard', absolute: false));
     }
 

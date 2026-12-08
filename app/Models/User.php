@@ -29,4 +29,12 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    public function esTipo(int ...$tipos): bool
+{
+    if ((int) $this->tipo === 9) {
+        return true;
+    }
+
+    return in_array((int) $this->tipo, $tipos, true);
+}
 }

@@ -43,6 +43,7 @@
                         <option disabled selected>Sin seleccionar</option>
                         <option value="0">Reportes</option>
                         <option value="1">Financiero</option>
+                        <option value="2">Pagos</option>
                         <option value="9">Todo</option>
                     </select>
                     @error('tipo')
@@ -65,7 +66,7 @@
                     <label for="password_confirmation" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Confirmar contraseña:
                         </label>
-                    <input type="int" name="password_confirmation" id="password_confirmation" value="{{ old('password_confirmation') }}" required
+                    <input type="password" name="password_confirmation" id="password_confirmation" value="{{ old('password_confirmation') }}" required
                         class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
                     @error('password_confirmation')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
