@@ -7,12 +7,11 @@ use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
 
-class TBSeeder extends Seeder
+class TBIndirectosSeeder extends Seeder
 {
- public function run(): void
-    {
-        $this->importarCsv(database_path('seeders/data/F_gastos_directos.csv'), 0);
-        //$this->importarCsv(database_path('seeders/data/F_gastos_indirectos.csv'), 1);
+ public function run(): void{
+        // $this->importarCsv(database_path('seeders/data/F_gastos_directos.csv'), 0);
+        $this->importarCsv(database_path('seeders/data/F_gastos_indirectos.csv'), 1);
 
         $this->command->info('Datos del CSV importados correctamente.');
     }
@@ -36,6 +35,8 @@ class TBSeeder extends Seeder
             if (!mb_check_encoding($descripcion, 'UTF-8')) {
                 $descripcion = mb_convert_encoding($descripcion, 'UTF-8', 'Windows-1252');
             }
+            $fecha = Carbon::createFromFormat('d/m/Y', $fila[6])
+    ->format('Y-m-d');
 
 
             $lote[] = [
@@ -43,7 +44,7 @@ class TBSeeder extends Seeder
                 'area_cuenta' => $fila[1],
                 'clave'       => $fila[4],
                 'numero'      => $fila[5],
-                'fecha'       => $fila[6],
+                'fecha'       => $fecha,
                 'importe'     => $importeLimpio,
                 'referencia'  => $descripcion,
                 'poliza'      => $fila[9],

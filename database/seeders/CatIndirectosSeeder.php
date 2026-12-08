@@ -6,7 +6,7 @@ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use App\Models\Indirecto;
 
-class IndirectosSeeder extends Seeder
+class CatIndirectosSeeder extends Seeder
 {
     /**
      * Run the database seeds.
