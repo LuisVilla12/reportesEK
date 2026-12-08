@@ -26,12 +26,9 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             CentrosSeeder::class,
-            // CATALOGOS
             CatDirectosSeeder::class,
-            CatIndirectosSeeder::class,,
-            //Gastos efectivo
+            CatIndirectosSeeder::class,
             GastosSeeder::class,
-            //TBMovimientos
             TBDirectosSeeder::class,
             TBIndirectosSeeder::class,
         ]);
