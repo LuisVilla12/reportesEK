@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AppController;
+use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DirectoController;
 use App\Http\Controllers\GastoController;
 use App\Http\Controllers\IndirectoController;
@@ -22,7 +23,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+
+
 Route::get('/reportes', [AppController::class, 'index'])->name('reportes');
+
 
 // Reportes Mago
 Route::get('/reportes/diferencia-saldos-clientes', [AppController::class, 'diferenciaSaldosClientes'])->name('reportes.diferencia-saldos-clientes');
@@ -66,7 +70,6 @@ Route::get('/menu', [AppController::class, 'menu'])->name('app.menu');
 Route::get('/catalogo/directo', [DirectoController::class, 'index'])->name('directo.index');
 Route::get('/catalogo/indirecto', [IndirectoController::class, 'index'])->name('indirecto.index');
 
-
 //Pagos
 Route::get('/gastos', [GastoController::class, 'index'])->name('pagos.index');
 Route::get('/registro-pago', [GastoController::class, 'create'])->name('pagos.create');
@@ -75,6 +78,9 @@ Route::post('/registro-pago', [GastoController::class, 'store'])->name('pagos.st
 //Catalogos EK
 Route::get('/catalogo/centros', [CentroController::class, 'index'])->name('centros.index');
 Route::get('/catalogos', [AppController::class, 'catalogos'])->name('app.catalogos');
+
+// Usuarios
+Route::get('/usuarios', [RegisteredUserController::class, 'index'])->name('users.index');
 
 
 require __DIR__.'/auth.php';

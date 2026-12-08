@@ -20,15 +20,16 @@ class DatabaseSeeder extends Seeder
         User::factory()->create([
             'name' => 'Administrador',
             'email' => 'admin@carpin.mx',
+            'tipo' => '9',
             'password' => bcrypt('12345678'),
         ]);
 
         $this->call([
-            CentrosSeeder::class,
-            MovimientosSeeder::class,
-            DirectosSeeder::class,
-            IndirectosSeeder::class,
-            GastosSeeder::class,
+            // CentrosSeeder::class,
+            // MovimientosSeeder::class,
+            // DirectosSeeder::class,
+            // IndirectosSeeder::class,
+            // GastosSeeder::class,
         ]);
     }
 }

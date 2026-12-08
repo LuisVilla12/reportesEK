@@ -1,6 +1,4 @@
 <x-app-layout>
-    {{-- Formulario de registro de pago --}}
-
     <div
         class="mt-4 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-900">
 
@@ -13,18 +11,6 @@
                 Ingresa la información correspondiente al movimiento.
             </p>
         </div>
-
-        {{-- @if (session('success'))
-            <script>
-                notyf.success(@json(session('success')));
-            </script>
-        @endif
-
-        @if (session('error'))
-            <script>
-                notyf.error(@json(session('error')));
-            </script>
-        @endif --}}
 
         <form action="{{ route('pagos.store') }}" method="POST" class="p-6">
             @csrf
