@@ -31,6 +31,8 @@ class DatabaseSeeder extends Seeder
             GastosSeeder::class,
             TBDirectosSeeder::class,
             TBIndirectosSeeder::class,
+            TBPresupustoDirectosSeeder::class,
+            TBPresupustoIndirectosSeeder::class,
         ]);
     }
 }
