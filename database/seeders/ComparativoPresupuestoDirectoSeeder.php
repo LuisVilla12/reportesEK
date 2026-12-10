@@ -16,7 +16,7 @@ class ComparativoPresupuestoDirectoSeeder extends Seeder
     {
 
 
-        $rutaArchivo = database_path('seeders/data/TBCOMPARAJUNTADIRECTOS.csv');
+        $rutaArchivo = database_path('seeders/data/DIRECTOS/TBCOMPARAJUNTAD.csv');
 
 
         if (!file_exists($rutaArchivo)) {

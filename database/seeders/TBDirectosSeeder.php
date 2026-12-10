@@ -15,7 +15,7 @@ class TBDirectosSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->importarCsv(database_path('seeders/data/F_gastos_directos.csv'), 0);
+        $this->importarCsv(database_path('seeders/data/DIRECTOS/TBMOVIMIENTOSD.csv'), 0);
         $this->command->info('Datos del CSV importados correctamente.');
     }
 

@@ -17,7 +17,7 @@ class TBPresupustoDirectosSeeder extends Seeder
     {
 
 
-        $rutaArchivo = database_path('seeders/data/TBPRESUPUESTODIRECTO.csv');
+        $rutaArchivo = database_path('seeders/data/DIRECTOS/TBPRESUPUESTOD.csv');
 
 
         if (!file_exists($rutaArchivo)) {

@@ -6,12 +6,12 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
-class MovimientosSeeder extends Seeder
+class MovimientosAccess extends Seeder
 {
     public function run(): void
     {
-        $this->importarCsv(database_path('seeders/data/a_movimientos_directos.csv'), 0);
-        $this->importarCsv(database_path('seeders/data/a_movimientos_indirectos.csv'), 1);
+        $this->importarCsv(database_path('seeders/data/a_MOV_DIRECTO.csv'), 0);
+        $this->importarCsv(database_path('seeders/data/a_MOV_INDIRECTO.csv'), 1);
 
         $this->command->info('Datos del CSV importados correctamente.');
     }
