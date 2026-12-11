@@ -24,6 +24,9 @@ return new class extends Migration
             $table->longText('referencia');
             $table->string('poliza')->nullable();
             $table->integer('tipo');
+            $table->foreignId('gasto_id')->nullable()->constrained('gastos')->nullOnDelete();
+            // $table->unique('gasto_id');
+
         });
     }
 

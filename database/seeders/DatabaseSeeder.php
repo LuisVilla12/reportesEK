@@ -40,6 +40,7 @@ class DatabaseSeeder extends Seeder
             //COMPARA JUNTAS
             ComparativoPresupuestoDirectoSeeder::class,
             // ComparativoPresupuestoIndirectoSeeder::class
+            MovimientosAccessSeeder::class,
         ]);
     }
 }

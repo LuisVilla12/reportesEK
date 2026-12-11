@@ -27,7 +27,7 @@ return new class extends Migration
             $table->decimal('saldo_inicial', 15, 2)->nullable();
             $table->decimal('saldo_final', 15, 2)->nullable();
             $table->integer('cc');
-            $table->string('clasificacion');
+            $table->integer('clasificacion');
         });
     }
 

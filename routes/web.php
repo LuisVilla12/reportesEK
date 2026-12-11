@@ -8,6 +8,7 @@ use App\Http\Controllers\DirectoController;
 use App\Http\Controllers\GastoController;
 use App\Http\Controllers\IndirectoController;
 use App\Http\Controllers\CentroController;
+use App\Http\Controllers\MovimientosController;
 
 Route::get('/', function () {
     return view('auth.login');
@@ -62,6 +63,13 @@ Route::middleware(['auth', 'tipo:1,2'])->group(function () {
     Route::get('/catalogo/directo', [DirectoController::class, 'index'])->name('directo.index');
     Route::get('/catalogo/indirecto', [IndirectoController::class, 'index'])->name('indirecto.index');
     Route::get('/gastos', [GastoController::class, 'index'])->name('pagos.index');
+    // Movimientos
+    Route::get('/movimientos/{tipo}', [MovimientosController::class, 'index'])->whereIn('tipo', ['0', '1'])->name('movimientos.index');
+    Route::get('/registrar-movimiento/{tipo}', [MovimientosController::class, 'create'])->name('movimientos.create');
+    Route::post('/registrar-movimiento', [MovimientosController::class, 'store'])->name('movimientos.store');
+    Route::get('/movimiento/{movimiento}/editar', [MovimientosController::class, 'edit'])->name('movimientos.edit');
+    Route::put('/movimiento/editar', [MovimientosController::class, 'update'])->name('movimientos.update');
+
 
 });
 

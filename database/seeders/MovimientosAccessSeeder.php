@@ -3,52 +3,77 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use App\Models\Movimientos;
+use App\Models\Directo;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
-class MovimientosAccess extends Seeder
+class MovimientosAccessSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->importarCsv(database_path('seeders/data/a_MOV_DIRECTO.csv'), 0);
-        $this->importarCsv(database_path('seeders/data/a_MOV_INDIRECTO.csv'), 1);
-
+        $this->importarCsv(database_path('seeders/data/DIRECTOS/A_DIRECTOS.csv'), 0);
         $this->command->info('Datos del CSV importados correctamente.');
     }
 
-    private function importarCsv(string $rutaArchivo, int $tipo): void
-    {
-        $archivo = fopen($rutaArchivo, 'r');
-        $esPrimeraFila = true;
-        $lote = [];
-        $ahora = now()->format('Y-m-d H:i:s');
+
+private function importarCsv(string $rutaArchivo, int $tipo): void
+{
+    $archivo = fopen($rutaArchivo, 'r');
+
+    if (!$archivo) {
+        throw new \RuntimeException("No se pudo abrir el archivo CSV.");
+    }
+
+    $esPrimeraFila = true;
+    $lote = [];
+    $acumulados = [];
+    $ahora = now()->format('Y-m-d H:i:s');
+
+    DB::transaction(function () use (
+        $archivo,
+        $tipo,
+        &$esPrimeraFila,
+        &$lote,
+        &$acumulados,
+        $ahora
+    ) {
 
         while (($fila = fgetcsv($archivo, 0, ',')) !== false) {
-            // 1. Saltar encabezado (reiniciado en cada llamada)
+
+            // Saltar encabezado
             if ($esPrimeraFila) {
                 $esPrimeraFila = false;
                 continue;
             }
 
-            // 2. Saltar filas vacías al final del archivo o sin fecha
+            // Saltar filas sin fecha
             $rawFecha = trim($fila[2] ?? '', " \t\n\r\0\x0B\xEF\xBB\xBF'");
+
             if ($rawFecha === '') {
                 continue;
             }
 
-            $importeLimpio = (float) str_replace(',', '', $fila[21] ?? '0');
+            $importeLimpio = (float) str_replace(',', '', $fila[9]);
 
             $descripcion = $fila[10] ?? '';
+
             if (!mb_check_encoding($descripcion, 'UTF-8')) {
                 $descripcion = mb_convert_encoding($descripcion, 'UTF-8', 'Windows-1252');
             }
 
             $fecha = Carbon::createFromFormat('d/m/Y', $rawFecha)->format('Y-m-d');
 
+            $mes = (int) Carbon::parse($fecha)->month;
+
+            $area = $fila[21];
+            $areaCuenta = $fila[23];
+
+            // Preparar movimiento
             $lote[] = [
-                'area'        => $fila[21],
-                'area_cuenta' => $fila[23],
-                'clave'       => $fila[21] . '-' . $fila[23],
+                'area'        => $area,
+                'area_cuenta' => $areaCuenta,
+                'clave'       => $area . '-' . $areaCuenta,
                 'numero'      => random_int(100000, 999999),
                 'fecha'       => $fecha,
                 'importe'     => $importeLimpio,
@@ -59,18 +84,41 @@ class MovimientosAccess extends Seeder
                 'updated_at'  => $ahora,
             ];
 
-            // Insertar cada 150 filas (150 x 11 cols = 1,650 parámetros < límite 2,100 de SQL Server)
+            // Agrupar importes por área, cuenta y mes
+            $clave = $area . '|' . $areaCuenta . '|' . $mes;
+
+            $acumulados[$clave] ??= [
+                'area'        => $area,
+                'area_cuenta' => $areaCuenta,
+                'mes'         => $mes,
+                'importe'     => 0,
+            ];
+
+            $acumulados[$clave]['importe'] += $importeLimpio;
+
             if (count($lote) === 150) {
-                DB::table('movimientos')->insert($lote);
+                Movimientos::insert($lote);
                 $lote = [];
             }
         }
 
-        // Insertar el resto que quedó en el último bloque
+        // Insertar registros restantes
         if (!empty($lote)) {
-            DB::table('movimientos')->insert($lote);
+            Movimientos::insert($lote);
         }
 
-        fclose($archivo);
-    }
+        // Actualizar catálogo Directo
+        foreach ($acumulados as $registro) {
+            $columnaMes = 'mes' . $registro['mes'];
+            Directo::where('n1', $registro['area'])
+                ->where('n2', $registro['area_cuenta'])
+                ->increment(
+                    $columnaMes,
+                    $registro['importe']
+                );
+            }
+    });
+    fclose($archivo);
+}
+
 }
