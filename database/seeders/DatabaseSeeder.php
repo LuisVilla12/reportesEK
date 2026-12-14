@@ -30,16 +30,16 @@ class DatabaseSeeder extends Seeder
             CatDirectosSeeder::class,
             CatIndirectosSeeder::class,
             //EFECTIVO
-            GastosSeeder::class,
+            // GastosSeeder::class,
             // TABLAS DE MOVIMIENTOS
-            TBDirectosSeeder::class,
-            TBIndirectosSeeder::class,
+            // TBDirectosSeeder::class,
+            // TBIndirectosSeeder::class,
             //PRESUPUESTOS
             TBPresupustoDirectosSeeder::class,
             TBPresupustoIndirectosSeeder::class,
             //COMPARA JUNTAS
-            ComparativoPresupuestoDirectoSeeder::class,
-            ComparativoPresupuestoIndirectoSeeder::class,
+            // ComparativoPresupuestoDirectoSeeder::class,
+            // ComparativoPresupuestoIndirectoSeeder::class,
             // MovimientosAccessSeeder::class,
         ]);
     }

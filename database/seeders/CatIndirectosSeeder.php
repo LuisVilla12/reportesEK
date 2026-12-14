@@ -13,7 +13,7 @@ class CatIndirectosSeeder extends Seeder
      */
     public function run(): void
     {
-        $rutaArchivo = database_path('seeders/data/CAT_Indirecto.csv');
+        $rutaArchivo = database_path('seeders/data/INDIRECTOS/TBCATALOGOI.csv');
 
         // Verifica que el archivo exista
         if (!file_exists($rutaArchivo)) {
