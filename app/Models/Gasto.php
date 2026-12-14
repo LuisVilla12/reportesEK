@@ -21,8 +21,11 @@ class Gasto extends Model
         'saldo_final',
         'cc',
         'clasificacion',
-        'gasto_id',
     ];
 
+    public function movimiento()
+    {
+        return $this->hasOne(Movimientos::class, 'gasto_id');
+    }
 
 }

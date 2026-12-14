@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Directo;
+use App\Models\Indirecto;
 use App\Models\Movimientos;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -50,7 +51,7 @@ class MovimientosController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request,$tipo)
     {
         $request->validate([
             'area'=>['required'],
@@ -60,7 +61,7 @@ class MovimientosController extends Controller
             'referencia'=>['required'],
         ]);
 
-        DB::transaction(function () use ($request) {
+        DB::transaction(function () use ($request,$tipo) {
 
         Movimientos::create([
             'area'=>$request->area,
@@ -70,7 +71,7 @@ class MovimientosController extends Controller
             'fecha'=>$request->fecha,
             'importe'=>$request->importe,
             'referencia'=>$request->referencia,
-            'tipo'=>0
+            'tipo'=>$tipo
             ]
         );
 
@@ -120,11 +121,51 @@ class MovimientosController extends Controller
             'referencia'=>['required'],
         ]);
 
-        DB::transaction(function () use ($request) {
+        DB::transaction(function () use ($movimientos, $request) {
+            // RECUPERAR DATOS ANTERIORES
+            $areaAnterior = $movimientos->area;
+            $cuentaAnterior = $movimientos->area_cuenta;
+            $importeAnterior = (float) $movimientos->importe;
+            $fechaAnterior = $movimientos->fecha;
+            $tipo_movimiento=$movimientos->tipo;
 
+            $mesAnterior = date('n', strtotime($fechaAnterior));
+            $columnaAnterior = 'mes' . $mesAnterior;
 
+            // RESTAR IMPORTE ANTERIOR DEL CATÁLOGO
+            if ($tipo_movimiento == 0) {
+                Directo::where('n1', $areaAnterior)
+                ->where('n2', $cuentaAnterior)
+                ->decrement($columnaAnterior, $importeAnterior);
+            }else {
+                Indirecto::where('n1', $areaAnterior)
+                    ->where('n2', $cuentaAnterior)
+                    ->decrement($columnaAnterior, $importeAnterior);
+            }
+
+            // ACTUALIZA EL MOVIMIENTO
+            $movimientos->update([
+                'area' => $request->area,
+                'area_cuenta' => $request->area_cuenta,
+                'fecha' => $request->fecha,
+                'importe' => $request->importe,
+                'referencia' => $request->referencia,
+            ]);
+            $mesNuevo = date('n', strtotime($request->fecha));
+            $columnaNuevo = 'mes' . $mesNuevo;
+
+            //ACTULIZA EL CATALOGO
+            if ($tipo_movimiento == 0) {
+                Directo::where('n1', $movimientos->area)
+                ->where('n2', $movimientos->area_cuenta)
+                ->increment($columnaNuevo, $movimientos->importe);
+            }else {
+                Indirecto::where('n1', $areaAnterior)
+                    ->where('n2', $cuentaAnterior)
+                    ->increment($columnaAnterior, $importeAnterior);
+            }
         });
-
+        return back()->with('success', 'Movimiento actualizado correctamente.');
     }
 
     /**

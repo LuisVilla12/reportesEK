@@ -28,19 +28,19 @@ class DatabaseSeeder extends Seeder
             // CentrosSeeder::class,
             // CATALOGOS
             CatDirectosSeeder::class,
-            // CatIndirectosSeeder::class,
+            CatIndirectosSeeder::class,
             //EFECTIVO
-            // GastosSeeder::class,
+            GastosSeeder::class,
             // TABLAS DE MOVIMIENTOS
             TBDirectosSeeder::class,
-            // TBIndirectosSeeder::class,
+            TBIndirectosSeeder::class,
             //PRESUPUESTOS
             TBPresupustoDirectosSeeder::class,
-            // TBPresupustoIndirectosSeeder::class,
+            TBPresupustoIndirectosSeeder::class,
             //COMPARA JUNTAS
             ComparativoPresupuestoDirectoSeeder::class,
-            // ComparativoPresupuestoIndirectoSeeder::class
-            MovimientosAccessSeeder::class,
+            ComparativoPresupuestoIndirectoSeeder::class,
+            // MovimientosAccessSeeder::class,
         ]);
     }
 }

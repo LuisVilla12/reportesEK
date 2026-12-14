@@ -11,10 +11,9 @@
 
             </p>
         </div>
-
-        <form action="{{ route('movimientos.update') }}" method="POST" class="p-6">
+        <form action="{{ route('movimientos.update', $movimiento->id) }}" method="POST" class="p-6">
             @csrf
-
+            @method('PUT')
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 <!-- Fecha -->
                 <div>

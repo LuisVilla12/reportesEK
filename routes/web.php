@@ -63,12 +63,17 @@ Route::middleware(['auth', 'tipo:1,2'])->group(function () {
     Route::get('/catalogo/directo', [DirectoController::class, 'index'])->name('directo.index');
     Route::get('/catalogo/indirecto', [IndirectoController::class, 'index'])->name('indirecto.index');
     Route::get('/gastos', [GastoController::class, 'index'])->name('pagos.index');
+
     // Movimientos
     Route::get('/movimientos/{tipo}', [MovimientosController::class, 'index'])->whereIn('tipo', ['0', '1'])->name('movimientos.index');
     Route::get('/registrar-movimiento/{tipo}', [MovimientosController::class, 'create'])->name('movimientos.create');
     Route::post('/registrar-movimiento', [MovimientosController::class, 'store'])->name('movimientos.store');
     Route::get('/movimiento/{movimiento}/editar', [MovimientosController::class, 'edit'])->name('movimientos.edit');
-    Route::put('/movimiento/editar', [MovimientosController::class, 'update'])->name('movimientos.update');
+    Route::put('/movimiento/{movimientos}', [MovimientosController::class, 'update'])->name('movimientos.update');
+
+    // Actualizar pagos y tb movimientos
+    Route::get('/pago/{gasto}/editar', [GastoController::class, 'edit'])->name('pagos.edit');
+    Route::put('/pago/{gasto}', [GastoController::class, 'update'])->name('pagos.update');
 
 
 });
@@ -76,5 +81,6 @@ Route::middleware(['auth', 'tipo:1,2'])->group(function () {
 Route::middleware(['auth', 'tipo:2'])->group(function () {
     Route::get('/registro-pago', [GastoController::class, 'create'])->name('pagos.create');
     Route::post('/registro-pago', [GastoController::class, 'store'])->name('pagos.store');
+
 });
 require __DIR__ . '/auth.php';

@@ -17,6 +17,11 @@ class Movimientos extends Model
         'importe',
         'referencia',
         'poliza',
-        'tipo'
+        'tipo',
+        'gasto_id'
     ];
+
+    public function gasto(){
+        return $this->belongsTo(Gasto::class, 'gasto_id');
+    }
 }

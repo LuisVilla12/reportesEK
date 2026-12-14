@@ -71,6 +71,7 @@
                     <th class="px-4 py-4 text-right">Importe</th>
                     <th class="px-4 py-4 text-center">Referencia</th>
                     <th class="px-4 py-4 text-center">Póliza</th>
+                    <th class="px-4 py-4 text-center">Acciones</th>
                 </tr>
             </thead>
 
@@ -98,11 +99,6 @@
                         <td class="whitespace-nowrap px-4 py-4">
                             {{ $pago->fecha }}
                         </td>
-                        {{-- <td class="text-center px-4 py-4">{{ $pago->p1=='0'? 'I':'E'}}</td>
-                        <td class="text-center px-4 py-4">{{ $pago->p2=='0'? 'D':'ID' }}</td> --}}
-
-
-
                         <td class="whitespace-nowrap px-4 py-4 text-right font-semibold text-gray-800 dark:text-white">
                             ${{ number_format((float) $pago->importe, 2) }}
                         </td>
@@ -113,6 +109,9 @@
 
                         <td class="text-center whitespace-nowrap px-4 py-4">
                             {{ $pago->poliza }}
+                        </td>
+                         <td class="text-center whitespace-nowrap px-4 py-4">
+                            <a href="{{ route('pagos.edit',['gasto'=>$pago]) }}">Editar</a>
                         </td>
 
                     </tr>
