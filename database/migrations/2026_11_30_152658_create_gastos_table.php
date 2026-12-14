@@ -23,7 +23,7 @@ return new class extends Migration
             $table->longText('referencia');
             $table->string('poliza')->nullable();
             $table->string('tipo_movimiento');
-            $table->boolean('presupuesto');
+            $table->integer('presupuesto');
             $table->decimal('saldo_inicial', 15, 2)->nullable();
             $table->decimal('saldo_final', 15, 2)->nullable();
             $table->integer('cc');

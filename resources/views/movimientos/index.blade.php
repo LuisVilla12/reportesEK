@@ -103,7 +103,11 @@
                         </td>
 
                         <td class="text-center whitespace-nowrap px-4 py-4">
-                            <a href="{{ route('movimientos.edit',['movimiento'=>$movimiento]) }}">Editar</a>
+                            @if($movimiento->gasto_id!=null)
+                                ---
+                            @else
+                                <a href="{{ route('movimientos.edit',['movimiento'=>$movimiento]) }}">Editar</a>
+                            @endif
                         </td>
 
                     </tr>

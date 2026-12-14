@@ -65,54 +65,74 @@ class GastoController extends Controller
             'clasificacion' => ['required'],
         ]);
 
-        DB::transaction(function () use ($request) {
-            //Crea el registro del gasto
-            $gasto = Gasto::create([
-                'area' => $request->area,
-                'area_cuenta' => $request->area_cuenta,
-                'clave' => $request->area . "-" . $request->area_cuenta,
-                'numero' => 1,
-                'fecha' => $request->fecha,
-                'importe' => $request->importe,
-                'referencia' => $request->referencia,
-                'poliza' => $request->fecha . $request->area . $request->area_cuenta . 'M',
-                'tipo_movimiento' => $request->tipo_movimiento,
-                'presupuesto' => $request->presupuesto,
-                'cc' => $request->cc,
-                'clasificacion' => $request->clasificacion,
-            ]);
-            //Si es presupuestado crea registro de TBMovimientos
-            if ($gasto->presupuesto) {
-                $movimiento = Movimientos::create(
-                    [
-                        'area' => $gasto->area,
-                        'area_cuenta' => $gasto->area_cuenta,
-                        'clave' => $gasto->area . "-" . $gasto->area,
-                        'numero' => 0,
-                        'fecha' => $gasto->fecha,
-                        'importe' => $gasto->importe * 1.12,
-                        'referencia' => $gasto->referencia,
-                        'poliza' => $gasto->id,
-                        'tipo' => $gasto->clasificacion,
-                        'gasto_id' => $gasto->id
-                    ]
-                );
 
-                $mes = date('n', strtotime($gasto->fecha));
-                $columnaMes = 'mes' . $mes;
+DB::transaction(function () use ($request) {
 
-                //ACTUALIZA GATALOGO
-                if ($movimiento->tipo == 0) {
-                    Directo::where('n1', $movimiento->area)
-                        ->where('n2', $movimiento->area_cuenta)
-                        ->increment($columnaMes, $movimiento->importe);
-                } else {
-                    Indirecto::where('n1', $movimiento->area)
-                        ->where('n2', $movimiento->area_cuenta)
-                        ->increment($columnaMes, $movimiento->importe);
-                }
-            }
-        });
+    // 1. CREAR GASTO
+    $gasto = Gasto::create([
+        'area' => $request->area,
+        'area_cuenta' => $request->area_cuenta,
+        'clave' => $request->area . '-' . $request->area_cuenta,
+        'numero' => 1,
+        'fecha' => $request->fecha,
+        'importe' => $request->importe,
+        'referencia' => $request->referencia,
+        'poliza' => $request->fecha . $request->area . $request->area_cuenta . 'M',
+        'tipo_movimiento' => $request->tipo_movimiento,
+        'presupuesto' => $request->presupuesto,
+        'cc' => $request->cc,
+        'clasificacion' => $request->clasificacion,
+    ]);
+
+    // 2. SI TIENE PRESUPUESTO, CREAR MOVIMIENTO
+    if ((int) $gasto->presupuesto == 1) {
+
+        $movimiento = Movimientos::create([
+            'area' => $gasto->area,
+            'area_cuenta' => $gasto->area_cuenta,
+            'clave' => $gasto->area . '-' . $gasto->area_cuenta,
+            'numero' => 0,
+            'fecha' => $gasto->fecha,
+            'importe' => $gasto->importe * 1.12,
+            'referencia' => $gasto->referencia,
+            'poliza' => $gasto->id,
+            'tipo' => $gasto->clasificacion,
+            'gasto_id' => $gasto->id,
+        ]);
+
+        // 3. DETERMINAR MES
+        $mes = date('n', strtotime($gasto->fecha));
+        $columnaMes = 'mes' . $mes;
+
+        // 4. ACTUALIZAR CATÁLOGO SEGÚN CLASIFICACIÓN
+        if ((int) $gasto->clasificacion === 0) {
+
+            $catalogo = Directo::where('n1', $gasto->area)
+                ->where('n2', $gasto->area_cuenta)
+                ->first();
+
+        } elseif ((int) $gasto->clasificacion === 1) {
+
+            $catalogo = Indirecto::where('n1', $gasto->area)
+                ->where('n2', $gasto->area_cuenta)
+                ->first();
+
+        } else {
+            throw new \Exception('Clasificación de gasto no válida.');
+        }
+
+        if (!$catalogo) {
+            throw new \Exception('No se encontró el registro en el catálogo.');
+        }
+
+        // 5. INCREMENTAR IMPORTE
+        $catalogo->increment($columnaMes, $movimiento->importe);
+    }
+
+});
+
+return back()->with('success', 'Gasto registrado correctamente.');
+
 
         return back()->with('success', 'Pago registrado correctamente.');
     }
@@ -136,8 +156,10 @@ class GastoController extends Controller
     /**
      * Update the specified resource in storage.
      */
+
     public function update(Request $request, Gasto $gasto)
     {
+
         $request->validate([
             'area' => ['required'],
             'area_cuenta' => ['required'],
@@ -147,67 +169,70 @@ class GastoController extends Controller
             'tipo_movimiento' => ['required'],
             'presupuesto' => ['required', 'in:0,1'],
             'cc' => ['required'],
-            'clasificacion' => ['required'],
+            'clasificacion' => ['required', 'in:0,1'],
         ]);
 
         DB::transaction(function () use ($gasto, $request) {
 
-            // Bloquear gasto
-            $gasto = Gasto::whereKey($gasto->id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            // Obtener movimiento relacionado
-            $movimiento = $gasto->movimiento;
-
-            // Guardar datos anteriores
+            // 1. DATOS ANTERIORES
             $anterior = [
                 'area' => $gasto->area,
                 'area_cuenta' => $gasto->area_cuenta,
                 'fecha' => $gasto->fecha,
-                'importe' => $gasto->importe,
+                'importe' => (float) $gasto->importe,
                 'presupuesto' => (int) $gasto->presupuesto,
+                'clasificacion' => (int) $gasto->clasificacion,
             ];
 
-            // Nuevos datos
+            // 2. DATOS NUEVOS
             $nuevo = [
                 'area' => $request->area,
                 'area_cuenta' => $request->area_cuenta,
                 'fecha' => $request->fecha,
-                'importe' => $request->importe,
+                'importe' => (float) $request->importe,
                 'presupuesto' => (int) $request->presupuesto,
+                'clasificacion' => (int) $request->clasificacion,
             ];
 
-            // Función para actualizar Directo
-            $actualizarDirecto = function ($datos, $operacion) {
+            // 3. FUNCIÓN PARA ACTUALIZAR CATÁLOGO
+            $actualizarCatalogo = function ($datos, $operacion) {
 
                 $mes = Carbon::parse($datos['fecha'])->month;
                 $columnaMes = 'mes' . $mes;
 
-                $directo = Directo::where('n1', $datos['area'])
+                if ($datos['clasificacion'] == 0) {
+                    $modelo = new Directo();
+                } elseif ($datos['clasificacion'] == 1) {
+                    $modelo = new Indirecto();
+                } else {
+                    throw new \Exception('Clasificación no válida.');
+                }
+
+                $registro = $modelo->newQuery()
+                    ->where('n1', $datos['area'])
                     ->where('n2', $datos['area_cuenta'])
                     ->lockForUpdate()
                     ->first();
 
-                if (!$directo) {
+                if (!$registro) {
                     throw new \Exception(
-                        "No existe Directo para el área {$datos['area']} y cuenta {$datos['area_cuenta']}."
+                        "No existe registro en el catálogo para el área {$datos['area']} y cuenta {$datos['area_cuenta']}."
                     );
                 }
 
                 if ($operacion === 'restar') {
-                    $directo->decrement($columnaMes, $datos['importe']);
+                    $registro->decrement($columnaMes, $datos['importe']);
                 } else {
-                    $directo->increment($columnaMes, $datos['importe']);
+                    $registro->increment($columnaMes, $datos['importe']);
                 }
             };
 
-            // Si el gasto tiene movimientos debe restarlo
+            // 4. RESTAR DEL CATÁLOGO ANTERIOR
             if ($anterior['presupuesto'] === 1) {
-                $actualizarDirecto($anterior, 'restar');
+                $actualizarCatalogo($anterior, 'restar');
             }
 
-            // 2. Actualizar gasto
+            // 5. ACTUALIZAR GASTO
             $gasto->update([
                 'area' => $nuevo['area'],
                 'area_cuenta' => $nuevo['area_cuenta'],
@@ -220,13 +245,12 @@ class GastoController extends Controller
                 'saldo_inicial' => 0,
                 'saldo_final' => 0,
                 'cc' => $request->cc,
-                'clasificacion' => $request->clasificacion,
+                'clasificacion' => $nuevo['clasificacion'],
             ]);
 
-            // 3. Sincronizar movimiento y catálogo
-            if ($nuevo['presupuesto'] === 1) {
+            // 6. SINCRONIZAR MOVIMIENTO
+            if ($nuevo['presupuesto'] == 1) {
 
-                // Crear o actualizar movimiento mediante la relación
                 $gasto->movimiento()->updateOrCreate(
                     [],
                     [
@@ -238,19 +262,21 @@ class GastoController extends Controller
                         'importe' => $gasto->importe,
                         'referencia' => $gasto->referencia,
                         'poliza' => $gasto->poliza,
-                        'tipo' => $gasto->tipo_movimiento,
+                        'tipo' => $gasto->clasificacion,
                     ]
                 );
-
-                // Sumar nuevo importe
-                $actualizarDirecto($nuevo, 'sumar');
+                // 7. SUMAR AL CATÁLOGO NUEVO
+                $actualizarCatalogo($nuevo, 'sumar');
             } else {
+
+                // 8. ELIMINAR MOVIMIENTO SI EXISTE
                 $gasto->movimiento()->delete();
             }
         });
 
         return back()->with('success', 'Gasto actualizado correctamente.');
     }
+
     /**
      * Remove the specified resource from storage.
      */

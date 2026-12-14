@@ -14,7 +14,7 @@
 
         <form action="{{ route('pagos.update',$gasto) }}" method="POST" class="p-6">
             @csrf
-
+            @method('PUT')
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
                 <!-- Fecha -->
                 <div>
@@ -62,8 +62,8 @@
                     </label>
                     <select name="presupuesto"
                         class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
-                        <option {{ $gasto->presupuesto==1?'selected':'' }} value="True">Si</option>
-                        <option {{ $gasto->presupuesto==0?'selected':'' }} value="False">No</option>
+                        <option {{ $gasto->presupuesto==1?'selected':'' }} value="1">Si</option>
+                        <option {{ $gasto->presupuesto==0?'selected':'' }} value="0">No</option>
                     </select>
                     @error('presupuesto')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
@@ -147,7 +147,7 @@
 
                 <button type="submit"
                     class="rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:ring-4 focus:ring-blue-500/20">
-                    Guardar pago
+                    Actualizar pago
                 </button>
 
             </div>
