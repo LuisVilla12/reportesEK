@@ -221,9 +221,9 @@ return back()->with('success', 'Gasto registrado correctamente.');
                 }
 
                 if ($operacion === 'restar') {
-                    $registro->decrement($columnaMes, $datos['importe']);
+                    $registro->decrement($columnaMes, ($datos['importe'])*1.12);
                 } else {
-                    $registro->increment($columnaMes, $datos['importe']);
+                    $registro->increment($columnaMes, ($datos['importe'])*1.12);
                 }
             };
 
@@ -259,7 +259,7 @@ return back()->with('success', 'Gasto registrado correctamente.');
                         'clave' => $gasto->clave,
                         'numero' => $gasto->numero,
                         'fecha' => $gasto->fecha,
-                        'importe' => $gasto->importe,
+                        'importe' => ($gasto->importe)*1.12,
                         'referencia' => $gasto->referencia,
                         'poliza' => $gasto->poliza,
                         'tipo' => $gasto->clasificacion,
@@ -280,8 +280,48 @@ return back()->with('success', 'Gasto registrado correctamente.');
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Gasto $gasto)
-    {
-        //
-    }
+    public function destroy(Gasto $gasto){
+
+    DB::transaction(function () use ($gasto) {
+        // Si el gasto tiene presupuesto, revertimos el importe del catálogo
+        if ((int) $gasto->presupuesto === 1) {
+            // Buscamos el movimiento relacionado
+            $movimiento = Movimientos::where('gasto_id', $gasto->id)->first();
+            if ($movimiento) {
+                $mes = date('n', strtotime($movimiento->fecha));
+                $columnaMes = 'mes' . $mes;
+                // Determinamos el catálogo según la clasificación
+                if ((int) $movimiento->tipo === 0) {
+
+                    $catalogo = Directo::where('n1', $movimiento->area)
+                        ->where('n2', $movimiento->area_cuenta)
+                        ->first();
+
+                } else {
+
+                    $catalogo = Indirecto::where('n1', $movimiento->area)
+                        ->where('n2', $movimiento->area_cuenta)
+                        ->first();
+                }
+
+                if (!$catalogo) {
+                    throw new \Exception('No se encontró el registro en el catálogo.');
+                }
+
+                // Restamos el importe que se había agregado al crear
+                $catalogo->decrement($columnaMes, $movimiento->importe);
+
+                // Eliminamos el movimiento
+                $movimiento->delete();
+            }
+        }
+
+        // Finalmente eliminamos el gasto
+        $gasto->delete();
+    });
+
+    return redirect()
+        ->route('pagos.index')
+        ->with('success', 'Gasto eliminado correctamente.');
+}
 }

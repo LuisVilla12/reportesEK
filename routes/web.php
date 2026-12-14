@@ -74,7 +74,7 @@ Route::middleware(['auth', 'tipo:1,2'])->group(function () {
     // Actualizar pagos y tb movimientos
     Route::get('/pago/{gasto}/editar', [GastoController::class, 'edit'])->name('pagos.edit');
     Route::put('/pago/{gasto}', [GastoController::class, 'update'])->name('pagos.update');
-
+    Route::delete('/gastos/{gasto}', [GastoController::class, 'destroy'])->name('gastos.destroy');
 
 });
 
