@@ -181,4 +181,22 @@ class MovimientosController extends Controller
     {
         //
     }
+
+    public function validarCatalogo(Request $request, $tipo)
+{
+    if (!in_array($tipo, ['0', '1'])) {
+        abort(404);
+    }
+
+    $modelo = $tipo == 0 ? Directo::class : Indirecto::class;
+
+    $registro = $modelo::where('n1', $request->area)
+        ->where('n2', $request->area_cuenta)
+        ->first();
+
+    return response()->json([
+        'existe' => $registro !== null,
+        'referencia' => $registro?->referencia,
+    ]);
+}
 }

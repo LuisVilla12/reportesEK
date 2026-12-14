@@ -12,7 +12,7 @@
             </p>
         </div>
 
-        <form action="{{ route('pagos.store') }}" method="POST" class="p-6">
+        <form action="{{ route('pagos.store') }}" method="POST" class="p-6" x-data="consultarCatalogo()">
             @csrf
 
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
@@ -30,11 +30,12 @@
                 <!-- Tipo de gasto -->
                 <div>
                     <label for="clasificacion" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                        Clasificación
+                        Tipo
                     </label>
-                    <select name="clasificacion"
-                        class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
-                        <option disabled selected>Sin seleccionar</option>
+                    <select name="clasificacion" id="clasificacion" x-model="clasificacion" @change="consultar()"
+                        required
+                        class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                        <option value="">Sin seleccionar</option>
                         <option value="0">Directo</option>
                         <option value="1">Indirecto</option>
                     </select>
@@ -43,9 +44,12 @@
                     @enderror
                 </div>
 
+
+
                 <!-- Tipo de movimiento -->
                 <div>
-                    <label for="tipo_movimiento" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <label for="tipo_movimiento"
+                        class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Tipo de movimiento
                     </label>
                     <select name="tipo_movimiento"
@@ -72,23 +76,49 @@
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
-                <!-- Area -->
+                {{-- Dirección --}}
                 <div>
                     <label for="area" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Dirección
                     </label>
-                    <input type="int" name="area" id="area" value="{{ old('area') }}" required
-                        class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+
+                    <input type="number" name="area" id="area" x-model="area"
+                        @input.debounce.400ms="consultar()" required
+                        :class="direccionValida === false ?
+                            'border-red-500 focus:border-red-500 focus:ring-red-500/20' :
+                            'border-gray-300 focus:border-blue-500'"
+                        class="w-full rounded-xl border bg-white px-4 py-3 text-sm dark:bg-gray-800 dark:text-white">
+
+                    <p x-show="direccionValida === true" x-text="'✓ ' + direccion" class="mt-1 text-xs text-green-600">
+                    </p>
+
+                    <p x-cloak x-show="!cargando && direccionValida === false" class="mt-1 text-xs text-red-500">
+                        ✕ Esta dirección no está registrada.
+                    </p>
+
                     @error('area')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
+                {{-- Gasto --}}
                 <div>
                     <label for="area_cuenta" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Gasto
                     </label>
-                    <input type="text" name="area_cuenta" id="area_cuenta" value="{{ old('area_cuenta') }}" required
-                        class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+
+                    <input type="number" name="area_cuenta" id="area_cuenta" x-model="areaCuenta"
+                        @input.debounce.400ms="consultar()" required
+                        :class="gastoValido === false ?
+                            'border-red-500 focus:border-red-500 focus:ring-red-500/20' :
+                            'border-gray-300 focus:border-blue-500'"
+                        class="w-full rounded-xl border bg-white px-4 py-3 text-sm dark:bg-gray-800 dark:text-white">
+
+                    <p x-show="gastoValido === true" x-text="'✓ ' + gasto" class="mt-1 text-xs text-green-600"></p>
+
+                    <p x-cloak x-show="!cargando && gastoValido === false" class="mt-1 text-xs text-red-500">
+                        ✕ Este gasto no está registrado para esta dirección.
+                    </p>
+
                     @error('area_cuenta')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
@@ -98,12 +128,17 @@
                     <label for="cc" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Centro de costo (CC)
                     </label>
-                    <input type="int" name="cc" id="cc" value="{{ old('cc') }}" required
-                        class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+
+                    <input type="number" name="cc" id="cc" x-model="cc"
+                        @input.debounce.400ms="consultar()" required
+                        class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+
+                    <p x-show="centro" x-text="centro" class="mt-1 text-xs font-medium text-green-600"></p>
                     @error('cc')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
+
 
                 <!-- Referencia -->
                 <div class="col-span-3">
@@ -141,7 +176,7 @@
 
             <!-- Botones -->
             <div
-                class="mt-8 flex flex-col-reverse justify-end gap-3 border-t border-gray-200 pt-5 dark:border-gray-700 sm:flex-row">
+                class="mt-8 flex justify-between gap-3 border-t border-gray-200 pt-5 dark:border-gray-700 sm:flex-row">
 
                 <a href="{{ route('pagos.index') }}"
                     class="rounded-xl border border-gray-300 px-5 py-3 text-center text-sm font-semibold text-gray-700 transition hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800">
@@ -159,5 +194,79 @@
     </div>
 
 
+    <script>
+        function consultarCatalogo() {
+            return {
+                clasificacion: '{{ old('clasificacion', '') }}',
+                area: '{{ old('area', '') }}',
+                areaCuenta: '{{ old('area_cuenta', '') }}',
+                cc: '{{ old('cc', '') }}',
 
+                direccion: '',
+                gasto: '',
+                centro: '',
+
+                direccionValida: null,
+                gastoValido: null,
+                centroValido: null,
+
+                ultimaConsulta: 0,
+
+                async consultar() {
+                    this.cargando = false;
+                    this.direccion = '';
+                    this.gasto = '';
+                    this.centro = '';
+
+                    this.direccionValida = null;
+                    this.gastoValido = null;
+                    this.centroValido = null;
+
+                    if (!this.clasificacion) return;
+
+                    const consulta = ++this.ultimaConsulta;
+
+                    try {
+                        const params = new URLSearchParams({
+                            clasificacion: this.clasificacion,
+                            area: this.area,
+                            area_cuenta: this.areaCuenta,
+                            cc: this.cc
+                        });
+
+                        const response = await fetch(
+                            `{{ route('pagos.consultar-catalogo') }}?${params}`
+                        );
+
+                        if (!response.ok) return;
+
+                        const data = await response.json();
+
+                        if (consulta !== this.ultimaConsulta) return;
+
+                        this.direccion = data.direccion ?? '';
+                        this.gasto = data.gasto ?? '';
+                        this.centro = data.centro ?? '';
+
+                        this.direccionValida = data.direccion_valida;
+                        this.gastoValido = data.gasto_valido;
+                        this.centroValido = data.centro_valido;
+
+                    } catch (error) {
+                        console.error('Error consultando catálogo:', error);
+                    } finally {
+                        if (consulta === this.ultimaConsulta) {
+                            this.cargando = false;
+                        }
+                    }
+                },
+
+                init() {
+                    if (this.clasificacion) {
+                        this.consultar();
+                    }
+                }
+            }
+        }
+    </script>
 </x-app-layout>

@@ -130,11 +130,7 @@ DB::transaction(function () use ($request) {
     }
 
 });
-
-return back()->with('success', 'Gasto registrado correctamente.');
-
-
-        return back()->with('success', 'Pago registrado correctamente.');
+    return back()->with('success', 'Gasto registrado correctamente.');
     }
 
     /**
@@ -324,4 +320,47 @@ return back()->with('success', 'Gasto registrado correctamente.');
         ->route('pagos.index')
         ->with('success', 'Gasto eliminado correctamente.');
 }
+
+public function consultarCatalogo(Request $request)
+{
+    $request->validate([
+        'clasificacion' => 'required|in:0,1',
+        'area' => 'required',
+        'area_cuenta' => 'required',
+        'cc' => 'nullable',
+    ]);
+
+    $tabla = $request->clasificacion == 0
+        ? 'directos'
+        : 'indirectos';
+
+    $direccion = DB::table($tabla)
+        ->where('n1', $request->area)
+        ->first();
+
+    $gasto = DB::table($tabla)
+        ->where('n1', $request->area)
+        ->where('n2', $request->area_cuenta)
+        ->first();
+
+    $centro = null;
+
+    if ($request->filled('cc')) {
+        $centro = DB::table('centros')
+            ->where('numero', $request->cc)
+            ->value('nombre');
+    }
+
+   return response()->json([
+    'direccion' => $direccion->descripcion ?? null,
+    'gasto' => $gasto->descripcion ?? null,
+
+    'direccion_valida' => (bool) $direccion,
+    'gasto_valido' => (bool) $gasto,
+
+    'centro' => $centro,
+    'centro_valido' => (bool) $centro,
+]);
+}
+
 }

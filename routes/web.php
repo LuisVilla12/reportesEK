@@ -76,7 +76,14 @@ Route::middleware(['auth', 'tipo:1,2'])->group(function () {
     Route::put('/pago/{gasto}', [GastoController::class, 'update'])->name('pagos.update');
     Route::delete('/gastos/{gasto}', [GastoController::class, 'destroy'])->name('gastos.destroy');
 
+
+
 });
+
+Route::get('/pagos/consultar-catalogo', [GastoController::class, 'consultarCatalogo'])
+    ->name('pagos.consultar-catalogo');
+
+Route::get('/movimientos/validar-catalogo/{tipo}', [MovimientosController::class, 'validarCatalogo'])->name('movimientos.validarCatalogo');
 
 Route::middleware(['auth', 'tipo:2'])->group(function () {
     Route::get('/registro-pago', [GastoController::class, 'create'])->name('pagos.create');
