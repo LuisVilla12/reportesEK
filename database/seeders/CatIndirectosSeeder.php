@@ -2,9 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Models\Directo;
+use App\Models\Indirecto;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use App\Models\Indirecto;
 
 class CatIndirectosSeeder extends Seeder
 {
@@ -15,21 +16,18 @@ class CatIndirectosSeeder extends Seeder
     {
         $rutaArchivo = database_path('seeders/data/INDIRECTOS/TBCATALOGOI.csv');
 
-        // Verifica que el archivo exista
+
         if (!file_exists($rutaArchivo)) {
             $this->command->error("El archivo CSV no existe en: {$rutaArchivo}");
             return;
         }
 
-        // Abre el archivo en modo lectura
         $archivo = fopen($rutaArchivo, 'r');
 
-        // Omite la primera fila si contiene los encabezados
         $esPrimeraFila = true;
 
-
-
         while (($fila = fgetcsv($archivo, 1000, ',')) !== false) {
+
             if ($esPrimeraFila) {
                 $esPrimeraFila = false;
                 continue;
@@ -46,35 +44,46 @@ class CatIndirectosSeeder extends Seeder
                 );
             }
 
-            // Crea o actualiza el registro en la base de datos
-            Indirecto::Create(
-                [
-                    'n1' => $fila[0],
-                    'n2' => $fila[1],
-                    'n3' => $fila[2],
-                    'n4' => $fila[3],
-                    'clave' => $fila[0].'-'.$fila[1],
-                    'descripcion' => $descripcion,
-                    'cuenta' => $fila[6],
-                    'auxiliar' => true,
-                    'mes1' => $fila[8],
-                    'mes2' => $fila[9],
-                    'mes3' => $fila[10],
-                    'mes4' => $fila[11],
-                    'mes5' => $fila[12],
-                    'mes6' => $fila[13],
-                    'mes7' => $fila[14],
-                    'mes8' => $fila[15],
-                    'mes9' => $fila[16],
-                    'mes10' => $fila[17],
-                    'mes11' => $fila[18],
-                    'mes12' => $fila[19],
-                    'total' => $fila[20]
-                ]
-            );
+            Indirecto::create([
+                'n1' => $fila[0],
+                'n2' => $fila[1],
+                'n3' => $fila[2],
+                'n4' => $fila[3],
+                'clave' => $fila[0] . '-' . $fila[1],
+                'descripcion' => $descripcion,
+                'cuenta' => $fila[6],
+                'auxiliar' => true,
+                'mes1' => $this->limpiarMonto($fila[8]?? 0),
+                'mes2' => $this->limpiarMonto($fila[9]?? 0),
+                'mes3' => $this->limpiarMonto($fila[10]?? 0),
+                'mes4' => $this->limpiarMonto($fila[11]?? 0),
+                'mes5' => $this->limpiarMonto($fila[12]?? 0),
+                'mes6' => $this->limpiarMonto($fila[13]?? 0),
+                'mes7' => $this->limpiarMonto($fila[14]?? 0),
+                'mes8' => $this->limpiarMonto($fila[15]?? 0),
+                'mes9' => $this->limpiarMonto($fila[16]?? 0),
+                'mes10' => $this->limpiarMonto($fila[17]?? 0),
+                'mes11' => $this->limpiarMonto($fila[18]?? 0),
+                'mes12' => $this->limpiarMonto($fila[19]?? 0),
+                'total' => $this->limpiarMonto($fila[20]?? 0)
+            ]);
         }
 
         fclose($archivo);
+
         $this->command->info('Datos del CSV importados correctamente.');
+    }
+
+    private function limpiarMonto($valor): float
+    {
+        if (is_null($valor) || $valor === '') {
+            return 0.0;
+        }
+
+        // Elimina '$', comas de miles, comillas y espacios
+        $limpio = str_replace(['$', ',', '"', ' '], '', (string) $valor);
+
+        // Si viene como "-" o texto no numérico, devuelve 0
+        return is_numeric($limpio) ? (float) $limpio : 0.0;
     }
 }

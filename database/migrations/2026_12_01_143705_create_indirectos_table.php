@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('indirectos', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
-                       $table->integer('n1');
+            $table->integer('n1');
             $table->integer('n2');
             $table->integer('n3');
             $table->integer('n4');

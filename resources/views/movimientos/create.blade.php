@@ -12,7 +12,7 @@
             </p>
         </div>
 
-        <form action="{{ route('movimientos.store') }}" method="POST" class="p-6">
+        <form action="{{ route('movimientos.store', $tipo) }}" method="POST" class="p-6">
             @csrf
 
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">

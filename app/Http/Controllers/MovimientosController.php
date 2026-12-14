@@ -42,10 +42,10 @@ class MovimientosController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create($tipo)
     {
         //
-        return view('movimientos.create');
+        return view('movimientos.create',['tipo'=>$tipo]);
     }
 
     /**
@@ -63,11 +63,12 @@ class MovimientosController extends Controller
 
         DB::transaction(function () use ($request,$tipo) {
 
-        Movimientos::create([
+        $movimiento=Movimientos::create([
             'area'=>$request->area,
             'area_cuenta'=>$request->area_cuenta,
             'clave'=>$request->area."-".$request->area_cuenta,
             'numero'=>0,
+            'poliza'=>$request->fecha . $request->area . $request->area_cuenta . 'M',
             'fecha'=>$request->fecha,
             'importe'=>$request->importe,
             'referencia'=>$request->referencia,
@@ -79,11 +80,17 @@ class MovimientosController extends Controller
         $mes = date('n', strtotime($request->fecha));
         // Construir nombre de columna: mes1, mes2... mes12
         $columnaMes = 'mes' . $mes;
-        // Incrementa en el catalogo
-        Directo::where('n1', $request->area)
+
+        //INCREMENTA EL CATALOGO DEPENDIENDO EL MOVIMIENTO
+        if($movimiento->tipo==0){
+            Directo::where('n1', $request->area)
             ->where('n2', $request->area_cuenta)
             ->increment($columnaMes, $request->importe);
-
+        }else{
+            Indirecto::where('n1', $request->area)
+            ->where('n2', $request->area_cuenta)
+            ->increment($columnaMes, $request->importe);
+        }
     });
 
 
@@ -127,21 +134,51 @@ class MovimientosController extends Controller
             $cuentaAnterior = $movimientos->area_cuenta;
             $importeAnterior = (float) $movimientos->importe;
             $fechaAnterior = $movimientos->fecha;
-            $tipo_movimiento=$movimientos->tipo;
-
             $mesAnterior = date('n', strtotime($fechaAnterior));
             $columnaAnterior = 'mes' . $mesAnterior;
+            $tipo_movimiento=(int)$movimientos->tipo;
 
+
+$registro = Indirecto::where('n1', $areaAnterior)
+    ->where('n2', $cuentaAnterior)
+    ->first();
+
+dd($registro);
             // RESTAR IMPORTE ANTERIOR DEL CATÁLOGO
+            // if ($tipo_movimiento == 0) {
+            //     Directo::where('n1', $areaAnterior)
+            //     ->where('n2', $cuentaAnterior)
+            //     ->decrement($columnaAnterior, $importeAnterior);
+
+            // }else if ($tipo_movimiento == 1){
+            //     Indirecto::where('n1', $areaAnterior)
+            //         ->where('n2', $cuentaAnterior)
+            //         ->decrement($columnaAnterior, $importeAnterior);
+            // }else{
+            //     dd('ERROR');
+            // }
+
             if ($tipo_movimiento == 0) {
-                Directo::where('n1', $areaAnterior)
-                ->where('n2', $cuentaAnterior)
-                ->decrement($columnaAnterior, $importeAnterior);
-            }else {
-                Indirecto::where('n1', $areaAnterior)
-                    ->where('n2', $cuentaAnterior)
-                    ->decrement($columnaAnterior, $importeAnterior);
-            }
+
+    $afectados = Directo::where('n1', $areaAnterior)
+        ->where('n2', $cuentaAnterior)
+        ->decrement($columnaAnterior, $importeAnterior);
+
+} elseif ($tipo_movimiento == 1) {
+
+    $afectados = Indirecto::where('n1', $areaAnterior)
+        ->where('n2', $cuentaAnterior)
+        ->decrement($columnaAnterior, $importeAnterior);
+
+}
+
+dd([
+    'tipo' => $tipo_movimiento,
+    'afectados' => $afectados,
+    'importe' => $importeAnterior,
+    'columna' => $columnaAnterior,
+    'resultado' => Indirecto::find(2)->mes12,
+]); 
 
             // ACTUALIZA EL MOVIMIENTO
             $movimientos->update([

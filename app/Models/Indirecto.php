@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Indirecto extends Model
 {
+
+    protected $table = 'indirectos';
+
     protected $fillable = [
         'n1',
         'n2',

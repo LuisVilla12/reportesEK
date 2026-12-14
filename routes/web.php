@@ -67,7 +67,7 @@ Route::middleware(['auth', 'tipo:1,2'])->group(function () {
     // Movimientos
     Route::get('/movimientos/{tipo}', [MovimientosController::class, 'index'])->whereIn('tipo', ['0', '1'])->name('movimientos.index');
     Route::get('/registrar-movimiento/{tipo}', [MovimientosController::class, 'create'])->name('movimientos.create');
-    Route::post('/registrar-movimiento', [MovimientosController::class, 'store'])->name('movimientos.store');
+    Route::post('/registrar-movimiento/{tipo}', [MovimientosController::class, 'store'])->name('movimientos.store');
     Route::get('/movimiento/{movimiento}/editar', [MovimientosController::class, 'edit'])->name('movimientos.edit');
     Route::put('/movimiento/{movimientos}', [MovimientosController::class, 'update'])->name('movimientos.update');
 
