@@ -65,8 +65,8 @@
                     <select name="presupuesto"
                         class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
                         <option disabled selected>Sin seleccionar</option>
-                        <option value="True">Si</option>
-                        <option value="False">No</option>
+                        <option value="1">Si</option>
+                        <option value="0">No</option>
                     </select>
                     @error('presupuesto')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
