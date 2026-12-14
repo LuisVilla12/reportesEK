@@ -113,7 +113,15 @@
                             'border-gray-300 focus:border-blue-500'"
                         class="w-full rounded-xl border bg-white px-4 py-3 text-sm dark:bg-gray-800 dark:text-white">
 
-                    <p x-show="gastoValido === true" x-text="'✓ ' + gasto" class="mt-1 text-xs text-green-600"></p>
+<p
+    x-cloak
+    x-show="gastoValido === true"
+    class="mt-1 flex items-center gap-1 text-xs font-medium text-green-600"
+>
+
+
+    <span x-text="gasto"></span>
+</p>
 
                     <p x-cloak x-show="!cargando && gastoValido === false" class="mt-1 text-xs text-red-500">
                         ✕ Este gasto no está registrado para esta dirección.
