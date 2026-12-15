@@ -25,21 +25,21 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call([
-            // CentrosSeeder::class,
+            CentrosSeeder::class,
             // CATALOGOS
             CatDirectosSeeder::class,
             CatIndirectosSeeder::class,
             //EFECTIVO
             // GastosSeeder::class,
             // TABLAS DE MOVIMIENTOS
-            // TBDirectosSeeder::class,
-            // TBIndirectosSeeder::class,
+            TBDirectosSeeder::class,
+            TBIndirectosSeeder::class,
             //PRESUPUESTOS
             TBPresupustoDirectosSeeder::class,
             TBPresupustoIndirectosSeeder::class,
             //COMPARA JUNTAS
             ComparativoPresupuestoDirectoSeeder::class,
-            // ComparativoPresupuestoIndirectoSeeder::class,
+            ComparativoPresupuestoIndirectoSeeder::class,
             // MovimientosAccessSeeder::class,
         ]);
     }
