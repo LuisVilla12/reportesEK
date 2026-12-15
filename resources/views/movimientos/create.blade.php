@@ -27,17 +27,10 @@
                 <!-- Fecha -->
                 <div>
                     <label for="fecha" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                        Fecha
-                    </label>
-
-                    <input
-                        type="date"
-                        name="fecha"
-                        id="fecha"
-                        value="{{ old('fecha') }}"
-                        required
-                        class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                    >
+                    Fecha</label>
+                    <input type="date" name="fecha" id="fecha"
+                        value="{{ old('fecha', $fecha ?? now()->format('Y-m-d')) }}" required
+                        class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
 
                     @error('fecha')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>

@@ -398,7 +398,7 @@ Excel::queue(
         $archivo = "exports/requisicion_pagos_{$fecha}.xlsx";
         $reporte = Reporte::create([
             'user_id' => auth()->id(),
-            'nombre' => 'Costo indirecto 1292-1294',
+            'nombre' => 'Requisición de pagos',
             'archivo' => $archivo,
             'estado' => 'pendiente',
             'parametros' => [],

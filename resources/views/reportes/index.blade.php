@@ -49,10 +49,16 @@
                                 </span>
                             </td>
                             <td class="px-4 py-4 text-center">
-                                <a href="{{ route('reportes.descargar', $reporte->id) }}"
+                                @if($reporte->estado=='completado')
+                                    <a href="{{ route('reportes.descargar', $reporte->id) }}"
                                     class="text-blue-600 hover:text-blue-800">
                                     <i class="fas fa-download"></i> Descargar
-                                </a>
+                                    </a>
+                                @else
+                                    Pendiente
+                                @endif
+
+
                             </td>
                         </tr>
                     @empty

@@ -21,7 +21,8 @@
                     <label for="fecha" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                         Fecha
                     </label>
-                    <input type="date" name="fecha" id="fecha" value="{{ old('fecha') }}" required
+                    <input type="date" name="fecha" id="fecha"
+                        value="{{ old('fecha', $fecha ?? now()->format('Y-m-d')) }}" required
                         class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white">
                     @error('fecha')
                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
@@ -92,7 +93,7 @@
                     <p x-show="direccionValida === true" x-text="'✓ ' + direccion" class="mt-1 text-xs text-green-600">
                     </p>
 
-                    <p x-cloak x-show="!cargando && direccionValida === false" class="mt-1 text-xs text-red-500">
+                    <p x-cloak x-show="direccionValida === false" class="mt-1 text-xs text-red-500">
                         ✕ Esta dirección no está registrada.
                     </p>
 
@@ -113,17 +114,14 @@
                             'border-gray-300 focus:border-blue-500'"
                         class="w-full rounded-xl border bg-white px-4 py-3 text-sm dark:bg-gray-800 dark:text-white">
 
-<p
-    x-cloak
-    x-show="gastoValido === true"
-    class="mt-1 flex items-center gap-1 text-xs font-medium text-green-600"
->
+                    <p x-cloak x-show="gastoValido === true"
+                        class="mt-1 flex items-center gap-1 text-xs font-medium text-green-600">
 
 
-    <span x-text="gasto"></span>
-</p>
+                        <span x-text="gasto"></span>
+                    </p>
 
-                    <p x-cloak x-show="!cargando && gastoValido === false" class="mt-1 text-xs text-red-500">
+                    <p x-cloak x-show="  gastoValido === false" class="mt-1 text-xs text-red-500">
                         ✕ Este gasto no está registrado para esta dirección.
                     </p>
 
