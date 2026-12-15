@@ -19,9 +19,8 @@
                 'icono' => 'document-text',
                 'url' => route('reportes.costos-directos'),
                 'estado' => 'enabled',
-                'filtros' => ['mes','anio'],
+                'filtros' => ['mes', 'anio'],
             ],
-
             [
                 'nombre' => 'Presupuesto',
                 'icono' => 'user-group',
@@ -41,7 +40,7 @@
                 'icono' => 'archive-box',
                 'url' => route('reportes.fondo-garantia-contratista'),
                 'estado' => 'enabled',
-                'filtros' => ['proveedor','cc'],
+                'filtros' => ['proveedor', 'cc'],
             ],
             [
                 'nombre' => 'Programación de pagos contables',
@@ -78,7 +77,6 @@
                 'estado' => 'enabled',
                 'filtros' => [],
             ],
-
             [
                 'nombre' => 'Componente inflacionario',
                 'icono' => 'chart-bar',
@@ -94,16 +92,16 @@
                 'filtros' => ['mes'],
             ],
         ];
-
     @endphp
-
 
     <div x-data="{
         mostrarModal: false,
+        generando: false,
         reporte: null,
 
         abrirReporte(datos) {
             this.reporte = datos;
+            this.generando = false;
 
             if (datos.estado === 'disabled') {
                 return;
@@ -124,17 +122,17 @@
             @foreach ($reportes as $index => $reporte)
                 <button type="button"
                     @click="abrirReporte({
-                    nombre: @js($reporte['nombre']),
-                    url: @js($reporte['url'] ?? '#'),
-                    estado: @js($reporte['estado']),
-                    filtros: @js($reporte['filtros'] ?? [])
-                })"
+                        nombre: @js($reporte['nombre']),
+                        url: @js($reporte['url'] ?? '#'),
+                        estado: @js($reporte['estado']),
+                        filtros: @js($reporte['filtros'] ?? [])
+                    })"
                     @disabled($reporte['estado'] === 'disabled')
                     class="group flex flex-col items-center justify-center min-h-[160px] p-6
-                bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700
-                rounded-xl shadow-sm transition-all duration-200
-                hover:border-blue-400 hover:shadow-md hover:-translate-y-1
-                disabled:opacity-50 disabled:cursor-not-allowed">
+                    bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700
+                    rounded-xl shadow-sm transition-all duration-200
+                    hover:border-blue-400 hover:shadow-md hover:-translate-y-1
+                    disabled:opacity-50 disabled:cursor-not-allowed">
 
                     <div
                         class="flex items-center justify-center w-14 h-14 mb-4
@@ -158,7 +156,6 @@
 
         </div>
 
-
         {{-- MODAL DINÁMICO --}}
         <div x-show="mostrarModal" x-cloak @keydown.escape.window="mostrarModal = false"
             class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -172,15 +169,16 @@
                     <h2 class="text-lg font-bold text-gray-800 dark:text-white" x-text="reporte?.nombre">
                     </h2>
 
-                    <button type="button" @click="mostrarModal = false" class="text-gray-400 hover:text-gray-600">
+                    <button type="button" @click="mostrarModal = false" :disabled="generando"
+                        class="text-gray-400 hover:text-gray-600 disabled:opacity-50">
                         ✕
                     </button>
 
                 </div>
 
-
                 {{-- FORMULARIO --}}
-                <form :action="reporte?.url" method="GET">
+                <form :action="reporte?.url" method="GET"
+                    @submit="generando = true; setTimeout(() => { generando = false; mostrarModal = false; }, 1200)">
 
                     <template x-for="filtro in (reporte?.filtros || [])" :key="filtro">
 
@@ -189,28 +187,28 @@
                             {{-- ETIQUETA --}}
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2"
                                 x-text="{
-                                fecha: 'Fecha,
-                                mes: 'Mes',
-                                anio: 'Año',
-                                cuenta: 'Cuenta',
-                                subcuenta: 'Subcuenta'
-                            }[filtro] || filtro">
+                                    fecha: 'Fecha',
+                                    mes: 'Mes',
+                                    anio: 'Año',
+                                    cuenta: 'Cuenta',
+                                    subcuenta: 'Subcuenta'
+                                }[filtro] || filtro">
                             </label>
 
-
-                             <template x-if="filtro === 'fraccionamiento'">
+                            <template x-if="filtro === 'fraccionamiento'">
                                 <input type="number" name="id" placeholder="Número de fraccionamiento" required
                                     class="w-full rounded-lg border-gray-300 dark:bg-gray-700 dark:text-white">
                             </template>
+
                             <template x-if="filtro === 'proveedor'">
                                 <input type="number" name="proveedor" required placeholder="Número de proveedor"
                                     class="w-full rounded-lg border-gray-300 dark:bg-gray-700 dark:text-white">
                             </template>
+
                             <template x-if="filtro === 'cc'">
                                 <input type="number" name="cc" required placeholder="Número de centro de costo"
                                     class="w-full rounded-lg border-gray-300 dark:bg-gray-700 dark:text-white">
                             </template>
-
 
                             <template x-if="filtro === 'fecha'">
                                 <input type="date" name="fecha" required
@@ -219,69 +217,52 @@
 
                             {{-- MES --}}
                             <template x-if="filtro === 'mes'">
-
                                 <select name="mes" required
                                     class="w-full rounded-lg border-gray-300 dark:bg-gray-700 dark:text-white">
-
                                     <option value="">Seleccionar mes</option>
-
                                     <template
                                         x-for="(nombre, i) in [
-                                    'Enero','Febrero','Marzo','Abril',
-                                    'Mayo','Junio','Julio','Agosto',
-                                    'Septiembre','Octubre','Noviembre','Diciembre'
-                                ]"
+                                            'Enero','Febrero','Marzo','Abril',
+                                            'Mayo','Junio','Julio','Agosto',
+                                            'Septiembre','Octubre','Noviembre','Diciembre'
+                                        ]"
                                         :key="i">
-
                                         <option :value="i + 1" x-text="nombre"></option>
-
                                     </template>
-
                                 </select>
-
                             </template>
-
 
                             {{-- AÑO --}}
                             <template x-if="filtro === 'anio'">
-
                                 <input type="number" name="anio" value="{{ now()->year }}" min="2000"
                                     max="2100" required
                                     class="w-full rounded-lg border-gray-300 dark:bg-gray-700 dark:text-white">
-
                             </template>
-
 
                             {{-- CUENTA Y SUBCUENTA --}}
                             <template x-if="filtro === 'cuenta' || filtro === 'subcuenta'">
-
                                 <input type="text" :name="filtro" required
                                     class="w-full rounded-lg border-gray-300 dark:bg-gray-700 dark:text-white">
-
                             </template>
 
                         </div>
 
                     </template>
 
-
                     {{-- BOTONES --}}
                     <div class="flex justify-end gap-3 mt-6">
-
-                        <button type="button" @click="mostrarModal = false"
-                            class="px-4 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200">
+                        <button type="button" @click="mostrarModal = false" :disabled="generando"
+                            class="px-4 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 disabled:opacity-50">
                             Cancelar
                         </button>
 
-                        <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700">
-                            <span class="flex items-center gap-2">
-                                <x-heroicon-o-arrow-down-tray class="w-5 h-5" />
-                                Generar Excel
-                            </span>
+                        <button type="submit" :disabled="generando"
+                            :class="{ 'opacity-50 cursor-not-allowed': generando }"
+                            class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 flex items-center justify-center gap-2">
+                            <x-heroicon-o-arrow-down-tray x-show="!generando" class="w-5 h-5" />
+                            <span x-text="generando ? 'Encolando...' : 'Generar Excel'">Generar Excel</span>
                         </button>
-
                     </div>
-
                 </form>
 
             </div>
@@ -289,7 +270,6 @@
         </div>
 
     </div>
-
 
     @push('scripts')
         @if (session('success'))

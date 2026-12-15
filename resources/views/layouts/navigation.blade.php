@@ -30,11 +30,9 @@
                         <x-nav-link :href="route('presupuestos')" :active="request()->routeIs([
                             'presupuestos',
                             'comparativo.index',
+                            'presupuesto.index',
                             'indirecto.index',
                             'directo.index',
-                            'pagos.index',
-                            'pagos.create',
-                            'pagos.store',
                         ])">
                             {{ __('Presupuesto') }}
                         </x-nav-link>

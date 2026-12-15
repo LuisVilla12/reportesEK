@@ -1,7 +1,7 @@
 <section>
     <header>
         <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">
-            {{ __('Actualiza la contraseña') }}
+            {{ __('Actualizar la contraseña') }}
         </h2>
 
     </header>
