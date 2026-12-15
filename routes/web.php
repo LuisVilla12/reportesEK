@@ -11,6 +11,8 @@ use App\Http\Controllers\CentroController;
 use App\Http\Controllers\ComparativoController;
 use App\Http\Controllers\MovimientosController;
 use App\Http\Controllers\PresupuestoController;
+use App\Services\ComparativoService;
+
 
 Route::get('/', function () {
     return view('auth.login');
@@ -93,6 +95,20 @@ Route::get('/pagos/consultar-catalogo', [GastoController::class, 'consultarCatal
 Route::get('/movimientos/validar-catalogo/{tipo}',
     [MovimientosController::class, 'validarCatalogo']
 )->name('movimientos.validarCatalogo');
+
+
+Route::get('/probar-comparativo/{mes}', function (
+    $mes,
+    ComparativoService $service
+) {
+    $service->generarDirectos((int) $mes);
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Comparativo de Directos generado correctamente.',
+        'mes' => $mes,
+    ]);
+});
 
 
 
