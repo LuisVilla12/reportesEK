@@ -80,7 +80,7 @@ Route::middleware(['auth', 'tipo:1,2'])->group(function () {
     Route::delete('/gastos/{gasto}', [GastoController::class, 'destroy'])->name('gastos.destroy');
 
     //Comparativo
-    Route::get('/comparativo/{comparativo}', [ComparativoController::class, 'index'])->name('comparativo.index');
+    Route::get('/comparativo/{tipo}', [ComparativoController::class, 'index'])->name('comparativo.index');
     
     //Carga de presupuesto
     Route::get('/presupuesto/{tipo}', [PresupuestoController::class, 'index'])->name('presupuesto.index');

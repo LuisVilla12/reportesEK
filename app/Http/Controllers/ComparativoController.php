@@ -10,10 +10,24 @@ class ComparativoController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(){
-        return('comparativo.index');
-    }
+     public function index(Request $request, string $tipo){
+        $buscar = $request->input('buscar');
+        $comparativos = Comparativo::query()
+            ->where('tipo', $tipo)
+            ->when($buscar, function ($query) use ($buscar) {
+                $query->where(function ($q) use ($buscar) {
+                    $q->where('descripcion', 'LIKE', "%{$buscar}%")
+                        ->orWhere('n1', 'LIKE', "%{$buscar}%")
+                        ->orWhere('n2', 'LIKE', "%{$buscar}%");
+                });
+            })
+            ->orderBy('n1')
+            ->orderBy('n2')
+            ->paginate(15)
+            ->withQueryString();
 
+        return view('comparativo.index', compact('comparativos', 'buscar', 'tipo'));
+    }
     /**
      * Show the form for creating a new resource.
      */
