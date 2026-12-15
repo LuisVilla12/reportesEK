@@ -183,7 +183,7 @@
             </div>
 
             <!-- Botones -->
-            <div class="mt-8 flex flex-col-reverse justify-end gap-3 border-t border-gray-200 pt-5 dark:border-gray-700 sm:flex-row">
+            <div class="mt-8 flex justify-between gap-3 border-t border-gray-200 pt-5 dark:border-gray-700 sm:flex-row">
 
                 <a
                     href="{{ route('movimientos.index', ['tipo' => $tipo]) }}"

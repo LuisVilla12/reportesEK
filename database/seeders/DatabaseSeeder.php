@@ -38,7 +38,7 @@ class DatabaseSeeder extends Seeder
             TBPresupustoDirectosSeeder::class,
             TBPresupustoIndirectosSeeder::class,
             //COMPARA JUNTAS
-            // ComparativoPresupuestoDirectoSeeder::class,
+            ComparativoPresupuestoDirectoSeeder::class,
             // ComparativoPresupuestoIndirectoSeeder::class,
             // MovimientosAccessSeeder::class,
         ]);

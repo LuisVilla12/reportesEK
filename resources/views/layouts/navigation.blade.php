@@ -27,10 +27,19 @@
                 @endif
                 @if (auth()->user()->esTipo(1,2))
                     <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                        <x-nav-link :href="route('app.menu')" :active="request()->routeIs([
-                            'app.menu',
+                        <x-nav-link :href="route('presupuestos')" :active="request()->routeIs([
+                            'presupuestos',
                             'indirecto.index',
                             'directo.index',
+                            'pagos.index',
+                            'pagos.create',
+                            'pagos.store',
+                        ])">
+                            {{ __('Presupuesto') }}
+                        </x-nav-link>
+                    </div>
+                    <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                        <x-nav-link :href="route('financiero')" :active="request()->routeIs([
                             'pagos.index',
                             'pagos.create',
                             'pagos.store',

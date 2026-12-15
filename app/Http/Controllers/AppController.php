@@ -420,10 +420,15 @@ Excel::queue(
 
 
     // FINANCIERO
-    public function menu()
+    public function presupuestos()
     {
-        return view('menu');
+        return view('presupuesto');
     }
+     public function financiero()
+    {
+        return view('financiero');
+    }
+
 
     public function catalogos()
     {

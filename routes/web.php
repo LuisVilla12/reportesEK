@@ -8,7 +8,9 @@ use App\Http\Controllers\DirectoController;
 use App\Http\Controllers\GastoController;
 use App\Http\Controllers\IndirectoController;
 use App\Http\Controllers\CentroController;
+use App\Http\Controllers\ComparativoController;
 use App\Http\Controllers\MovimientosController;
+use App\Http\Controllers\PresupuestoController;
 
 Route::get('/', function () {
     return view('auth.login');
@@ -59,7 +61,8 @@ Route::middleware(['auth', 'tipo:0,1'])->group(function () {
 });
 
 Route::middleware(['auth', 'tipo:1,2'])->group(function () {
-    Route::get('/menu', [AppController::class, 'menu'])->name('app.menu');
+    Route::get('/presupuestos', [AppController::class, 'presupuestos'])->name('presupuestos');
+    Route::get('/financiero', [AppController::class, 'financiero'])->name('financiero');
     Route::get('/catalogo/directo', [DirectoController::class, 'index'])->name('directo.index');
     Route::get('/catalogo/indirecto', [IndirectoController::class, 'index'])->name('indirecto.index');
     Route::get('/gastos', [GastoController::class, 'index'])->name('pagos.index');
@@ -76,8 +79,11 @@ Route::middleware(['auth', 'tipo:1,2'])->group(function () {
     Route::put('/pago/{gasto}', [GastoController::class, 'update'])->name('pagos.update');
     Route::delete('/gastos/{gasto}', [GastoController::class, 'destroy'])->name('gastos.destroy');
 
-
-
+    //Comparativo
+    Route::get('/comparativo/{comparativo}', [ComparativoController::class, 'index'])->name('comparativo.index');
+    
+    //Carga de presupuesto
+    Route::get('/presupuesto/{tipo}', [PresupuestoController::class, 'index'])->name('presupuesto.index');
 });
 
 Route::get('/pagos/consultar-catalogo', [GastoController::class, 'consultarCatalogo'])

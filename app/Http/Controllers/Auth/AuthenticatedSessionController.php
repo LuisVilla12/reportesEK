@@ -30,7 +30,7 @@ class AuthenticatedSessionController extends Controller
         if (Auth::user()->esTipo(0, 1)) {
             return redirect()->intended(route('dashboard', absolute: false));
         } else {
-            return redirect()->route('app.menu');
+            return redirect()->route('presupuestos');
         }
         return redirect()->intended(route('dashboard', absolute: false));
     }
