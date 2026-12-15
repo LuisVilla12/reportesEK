@@ -69,8 +69,8 @@ Route::middleware(['auth', 'tipo:1,2'])->group(function () {
 
     // Movimientos
     Route::get('/movimientos/{tipo}', [MovimientosController::class, 'index'])->whereIn('tipo', ['0', '1'])->name('movimientos.index');
-    Route::get('/registrar-movimiento/{tipo}', [MovimientosController::class, 'create'])->name('movimientos.create');
-    Route::post('/registrar-movimiento/{tipo}', [MovimientosController::class, 'store'])->name('movimientos.store');
+    Route::get('/registrar-movimiento/{tipo}', [MovimientosController::class, 'create'])->whereIn('tipo', ['0', '1'])->name('movimientos.create');
+    Route::post('/registrar-movimiento/{tipo}', [MovimientosController::class, 'store'])->whereIn('tipo', ['0', '1'])->name('movimientos.store');
     Route::get('/movimiento/{movimiento}/editar', [MovimientosController::class, 'edit'])->name('movimientos.edit');
     Route::put('/movimiento/{movimientos}', [MovimientosController::class, 'update'])->name('movimientos.update');
 
@@ -81,9 +81,9 @@ Route::middleware(['auth', 'tipo:1,2'])->group(function () {
 
     //Comparativo
     Route::get('/comparativo/{tipo}', [ComparativoController::class, 'index'])->name('comparativo.index');
-    
+
     //Carga de presupuesto
-    Route::get('/presupuesto/{tipo}', [PresupuestoController::class, 'index'])->name('presupuesto.index');
+    Route::get('/presupuesto/{tipo}', [PresupuestoController::class, 'index'])->whereIn('tipo', ['0', '1'])->name('presupuesto.index');
 });
 
 Route::get('/pagos/consultar-catalogo', [GastoController::class, 'consultarCatalogo'])
