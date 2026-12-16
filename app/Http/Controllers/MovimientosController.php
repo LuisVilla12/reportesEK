@@ -33,6 +33,7 @@ class MovimientosController extends Controller
             ->when($fecha, function ($query) use ($fecha) {
                 $query->whereDate('fecha', $fecha);
             })
+            ->orderBy('fecha')
             ->paginate(15)
             ->withQueryString();
 
