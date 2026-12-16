@@ -157,6 +157,7 @@ class ComparativoService
 
 
    
+
 public function generarIndirectos(int $mesCorte): void
 {
     if ($mesCorte < 1 || $mesCorte > 12) {
@@ -219,7 +220,6 @@ public function generarIndirectos(int $mesCorte): void
                 ->where('tipo', 1)
                 ->first();
 
-            // Inicializar importes
             $presupuestoAnterior = 0;
             $presupuestoActual = 0;
             $gastoAnterior = 0;
@@ -301,29 +301,58 @@ public function generarIndirectos(int $mesCorte): void
                 'tipo' => 1,
             ];
 
-            // 8. Insertar o actualizar sin modificar configuraciones
+            // 8. Buscar comparativo existente
             $comparativo = DB::table('comparativos')
                 ->where('clave', $indirecto->clave)
                 ->where('tipo', 1)
                 ->first();
 
-            if ($comparativo) {
+            // 9. Insertar o actualizar con diagnóstico
+            try {
 
-                DB::table('comparativos')
-                    ->where('id', $comparativo->id)
-                    ->update($datos);
+                if ($comparativo) {
 
-            } else {
+                    DB::table('comparativos')
+                        ->where('id', $comparativo->id)
+                        ->update($datos);
 
-                $datos['grupo'] = 0;
-                $datos['orden'] = 0;
-                $datos['gasto_fijo_var'] = 0;
+                } else {
 
-                DB::table('comparativos')->insert($datos);
+                    $datos['grupo'] = 0;
+                    $datos['orden'] = 0;
+                    $datos['gasto_fijo_var'] = 0;
+
+                    DB::table('comparativos')->insert($datos);
+                }
+
+            } catch (\Throwable $e) {
+
+                dd([
+                    'ERROR' => $e->getMessage(),
+
+                    'OPERACION' => $comparativo
+                        ? 'UPDATE'
+                        : 'INSERT',
+
+                    'ID_COMPARATIVO' => $comparativo->id ?? null,
+
+                    'CUENTA_INDIRECTO' => [
+                        'id' => $indirecto->id,
+                        'n1' => $indirecto->n1,
+                        'n2' => $indirecto->n2,
+                        'clave' => $indirecto->clave,
+                        'descripcion' => $indirecto->descripcion,
+                    ],
+
+                    'PRESUPUESTO' => $presupuesto,
+
+                    'DATOS_ENVIADOS' => $datos,
+                ]);
             }
         }
     });
 }
+
 
 
 
