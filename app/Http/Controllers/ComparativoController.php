@@ -61,7 +61,7 @@ class ComparativoController extends Controller
 
 
         return redirect()
-            ->route('calcular.acomulados')
+            ->route('calcular.acomulados',['tipo'=>$tipo])
             ->with('success', 'Comparativo de Directos generado correctamente.');
     }
 
