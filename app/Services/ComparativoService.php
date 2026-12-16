@@ -155,6 +155,7 @@ class ComparativoService
         });
     }
 
+    
     public function generarIndirectos(int $mesCorte): void
     {
         if ($mesCorte < 1 || $mesCorte > 12) {

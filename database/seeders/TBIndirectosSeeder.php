@@ -10,7 +10,7 @@ use Carbon\Carbon;
 class TBIndirectosSeeder extends Seeder
 {
  public function run(): void{
-        $this->importarCsv(database_path('seeders/data/INDIRECTOS/TBMOVIMIENTOSI.csv'), 1);
+        $this->importarCsv(database_path('seeders/data/INDIRECTOS\TBMOVIMIENTOSD.csv'), 1);
 
         $this->command->info('Datos del CSV importados correctamente.');
     }
@@ -28,7 +28,7 @@ class TBIndirectosSeeder extends Seeder
                 continue;
             }
 
-            $importeLimpio = (float) str_replace(',', '', $fila[7] ?? '0');
+            $importeLimpio = (float) str_replace(['$', ','], '', $fila[7]);
 
             $descripcion = $fila[8] ?? '';
             if (!mb_check_encoding($descripcion, 'UTF-8')) {
