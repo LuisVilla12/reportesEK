@@ -63,6 +63,16 @@
         </span>
     </a>
 
+     <a href=""
+       class="group flex flex-col items-center justify-center p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm hover:shadow-md hover:border-purple-500 dark:hover:border-purple-400 hover:-translate-y-1 transition-all duration-200">
+        <div class="p-3 mb-3 rounded-full bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform duration-200">
+            <x-heroicon-o-document-chart-bar  class="w-7 h-7" />
+        </div>
+        <span class="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-purple-600 dark:group-hover:text-purple-400 text-center">
+            Resultados
+        </span>
+    </a>
+
 
 </div>
 
@@ -125,7 +135,16 @@
             Calcular acomulados
         </span>
     </a>
-
+    {{-- Reportes --}}
+    <a href=""
+       class="group flex flex-col items-center justify-center p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm hover:shadow-md hover:border-purple-500 dark:hover:border-purple-400 hover:-translate-y-1 transition-all duration-200">
+        <div class="p-3 mb-3 rounded-full bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform duration-200">
+            <x-heroicon-o-document-chart-bar  class="w-7 h-7" />
+        </div>
+        <span class="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-purple-600 dark:group-hover:text-purple-400 text-center">
+            Resultados
+        </span>
+    </a>
 </div>
 
 

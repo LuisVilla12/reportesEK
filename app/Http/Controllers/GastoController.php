@@ -21,7 +21,7 @@ class GastoController extends Controller
         $pagos = Gasto::query()
             ->when($buscar, function ($query, $buscar) {
                 $query->where(function ($q) use ($buscar) {
-                    $q->where('direccion', 'LIKE', "%{$buscar}%")
+                    $q->where('area', 'LIKE', "%{$buscar}%")
                         ->orWhere('cc', 'LIKE', "%{$buscar}%")
                         ->orWhere('clave', 'LIKE', "%{$buscar}%")
                         ->orWhere('numero', 'LIKE', "%{$buscar}%")

@@ -16,7 +16,7 @@ class DirectoController extends Controller
     $directos = Directo::query()
         ->when($buscar, function ($query, $buscar) {
             $query->where(function ($q) use ($buscar) {
-                $q->where('direccion', 'LIKE', "%{$buscar}%");
+                $q->where('descripcion', 'LIKE', "%{$buscar}%");
             });
         })
         ->paginate(15)

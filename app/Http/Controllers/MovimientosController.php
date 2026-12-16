@@ -24,7 +24,7 @@ class MovimientosController extends Controller
             ->where('tipo', $tipo)
             ->when($buscar, function ($query) use ($buscar) {
                 $query->where(function ($q) use ($buscar) {
-                    $q->where('direccion', 'LIKE', "%{$buscar}%")
+                    $q->where('referencia', 'LIKE', "%{$buscar}%")
                         ->orWhere('clave', 'LIKE', "%{$buscar}%")
                         ->orWhere('numero', 'LIKE', "%{$buscar}%")
                         ->orWhere('poliza', 'LIKE', "%{$buscar}%");

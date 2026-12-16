@@ -18,7 +18,7 @@ class ComparativoController extends Controller
         $comparativos = Comparativo::query()
             ->where('tipo', $tipo)
             ->where('n2', '!=', 0)
-            ->where('GASTO_ACOMULADO', '>', 0)
+            ->where('PRESUPUESTO_ACOMULADO', '>', 0)
             ->when($buscar, function ($query) use ($buscar) {
                 $query->where(function ($q) use ($buscar) {
                     $q->where('descripcion', 'LIKE', "%{$buscar}%")
