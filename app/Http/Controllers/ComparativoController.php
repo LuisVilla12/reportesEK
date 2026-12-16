@@ -53,10 +53,8 @@ class ComparativoController extends Controller
 
         if($tipo==0){
             $service->generarDirectos((int) $request->mes);
-        }else if($tipo==1){
-            $service->generarIndirectos((int) $request->mes);
         }else{
-            dd('Error');
+            $service->generarIndirectos((int) $request->mes);
         }
 
 
