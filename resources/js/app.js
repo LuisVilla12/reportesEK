@@ -3,6 +3,8 @@
 import Alpine from 'alpinejs';
 import { Notyf } from 'notyf';
 import 'notyf/notyf.min.css';
+import Swal from 'sweetalert2'
+window.Swal = Swal;
 
 window.Alpine = Alpine;
 Alpine.start();

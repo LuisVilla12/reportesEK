@@ -52,6 +52,16 @@
             Registro de movimiento
         </span>
     </a>
+    {{-- CALCULAR ACOMULADOS --}}
+    <a href="{{ route('calcular.acomulados',['tipo'=>0]) }}"
+       class="group flex flex-col items-center justify-center p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm hover:shadow-md hover:border-emerald-500 dark:hover:border-emerald-400 hover:-translate-y-1 transition-all duration-200">
+        <div class="p-3 mb-3 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-red-600 dark:text-red-400 group-hover:scale-110 transition-transform duration-200">
+            <x-heroicon-o-calculator  class="w-7 h-7" />
+        </div>
+        <span class="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-red-600 dark:group-hover:text-red-400 text-center">
+            Calcular acomulados
+        </span>
+    </a>
 
 
 </div>
@@ -103,6 +113,16 @@
         </div>
         <span class="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 text-center">
             Registro de movimiento 
+        </span>
+    </a>
+    {{-- CALCULAR ACOMULADOS --}}
+    <a href="{{ route('calcular.acomulados',['tipo'=>1]) }}"
+       class="group flex flex-col items-center justify-center p-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm hover:shadow-md hover:border-emerald-500 dark:hover:border-emerald-400 hover:-translate-y-1 transition-all duration-200">
+        <div class="p-3 mb-3 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-red-600 dark:text-red-400 group-hover:scale-110 transition-transform duration-200">
+            <x-heroicon-o-calculator  class="w-7 h-7" />
+        </div>
+        <span class="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-red-600 dark:group-hover:text-red-400 text-center">
+            Calcular acomulados
         </span>
     </a>
 

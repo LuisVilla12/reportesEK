@@ -86,15 +86,18 @@ Route::middleware(['auth', 'tipo:1,2'])->group(function () {
 
     //Carga de presupuesto
     Route::get('/presupuesto/{tipo}', [PresupuestoController::class, 'index'])->whereIn('tipo', ['0', '1'])->name('presupuesto.index');
-});
 
-Route::get('/pagos/consultar-catalogo', [GastoController::class, 'consultarCatalogo'])
-    ->name('pagos.consultar-catalogo');
+    Route::get('/calcular-acomulados/{tipo}', [ComparativoController::class, 'create'])->whereIn('tipo', ['0', '1'])->name('calcular.acomulados');
+
+    Route::post('/calcular-acomulados/{tipo}',[ComparativoController::class, 'store'])->whereIn('tipo', ['0', '1'])->name('actualizar.acomulados');
+
+    });
+
+    // CONSULTAS CATALOGOS
+    Route::get('/pagos/consultar-catalogo', [GastoController::class, 'consultarCatalogo'])->name('pagos.consultar-catalogo');
+    Route::get('/movimientos/validar-catalogo/{tipo}',[MovimientosController::class, 'validarCatalogo'])->name('movimientos.validarCatalogo');
 
 
-Route::get('/movimientos/validar-catalogo/{tipo}',
-    [MovimientosController::class, 'validarCatalogo']
-)->name('movimientos.validarCatalogo');
 
 
 Route::get('/probar-comparativo/{mes}', function (
@@ -109,6 +112,8 @@ Route::get('/probar-comparativo/{mes}', function (
         'mes' => $mes,
     ]);
 });
+
+
 
 
 
