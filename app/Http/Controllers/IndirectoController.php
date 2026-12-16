@@ -12,17 +12,17 @@ class IndirectoController extends Controller
      */
     public function index(Request $request)
     {
-        $buscar = $request->input('buscar');
-        $indirectos = Indirecto::query()
+    $buscar = $request->input('buscar');
+    $indirectos = Indirecto::query()
         ->when($buscar, function ($query, $buscar) {
             $query->where(function ($q) use ($buscar) {
-                $q->where('direccion', 'LIKE', "%{$buscar}%");
+                $q->where('descripcion', 'LIKE', "%{$buscar}%");
             });
         })
         ->paginate(15)
         ->withQueryString();
 
-        return view('indirecto.index', compact('indirectos', 'buscar'));
+    return view('indirecto.index', compact('indirectos', 'buscar'));
     }
 
     /**

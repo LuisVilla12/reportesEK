@@ -11,11 +11,6 @@
                 Selecciona el mes que deseas procesar.
             </p>
 
-            @if(session('success'))
-                <div class="mt-4 rounded-lg bg-green-100 p-3 text-green-700">
-                    {{ session('success') }}
-                </div>
-            @endif
 
             <form id="form-calcular" action="{{ route('actualizar.acomulados',$tipo) }}" method="POST" class="mt-6">
 

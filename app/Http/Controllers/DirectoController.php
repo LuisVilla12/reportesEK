@@ -25,6 +25,7 @@ class DirectoController extends Controller
     return view('directo.index', compact('directos', 'buscar'));
     }
 
+    
     /**
      * Show the form for creating a new resource.
      */
