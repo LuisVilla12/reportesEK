@@ -37,6 +37,7 @@
                             'indirecto.index',
                             'directo.index',
                             'calcular.acomulados',
+                            'resultados.index',
                         ])">
                             {{ __('Presupuesto') }}
                         </x-nav-link>

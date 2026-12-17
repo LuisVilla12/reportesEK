@@ -10,6 +10,7 @@ use App\Http\Controllers\IndirectoController;
 use App\Http\Controllers\CentroController;
 use App\Http\Controllers\ComparativoController;
 use App\Http\Controllers\MovimientosController;
+use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\PresupuestoController;
 use App\Services\ComparativoService;
 
@@ -96,10 +97,21 @@ Route::middleware(['auth', 'tipo:1,2'])->group(function () {
     // CONSULTAS CATALOGOS
     Route::get('/pagos/consultar-catalogo', [GastoController::class, 'consultarCatalogo'])->name('pagos.consultar-catalogo');
     Route::get('/movimientos/validar-catalogo/{tipo}',[MovimientosController::class, 'validarCatalogo'])->name('movimientos.validarCatalogo');
+    Route::get('/resultados/{tipo}',[ReporteController::class, 'index'])->name('resultados.index');
+
+    //IMPRESIONES
+    Route::get('/impresion/catalogo/{tipo}', [ReporteController::class,'catalogo'])->name('impresion.catalogo');
+    Route::get('/impresion/presupuesto/{tipo}', [ReporteController::class,'presupuesto'])->name('impresion.presupuesto');
+    Route::get('/impresion/movimientos/{tipo}', [ReporteController::class,'validacionMovimiento'])->name('impresion.movimientos');
 
 
+Route::middleware(['auth', 'tipo:2'])->group(function () {
+    Route::get('/registro-pago', [GastoController::class, 'create'])->name('pagos.create');
+    Route::post('/registro-pago', [GastoController::class, 'store'])->name('pagos.store');
 
+});
 
+// TESTEO
 Route::get('/probar-comparativo/{mes}', function (
     $mes,
     ComparativoService $service
@@ -111,16 +123,5 @@ Route::get('/probar-comparativo/{mes}', function (
         'message' => 'Comparativo de Directos generado correctamente.',
         'mes' => $mes,
     ]);
-});
-
-
-
-
-
-
-Route::middleware(['auth', 'tipo:2'])->group(function () {
-    Route::get('/registro-pago', [GastoController::class, 'create'])->name('pagos.create');
-    Route::post('/registro-pago', [GastoController::class, 'store'])->name('pagos.store');
-
 });
 require __DIR__ . '/auth.php';
