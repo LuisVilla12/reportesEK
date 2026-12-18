@@ -8,6 +8,7 @@ use App\Models\Directo;
 use App\Models\Indirecto;
 use App\Models\Movimientos;
 use App\Models\Presupuesto;
+use Illuminate\Support\Facades\DB;
 
 class ReporteController extends Controller
 {
@@ -47,4 +48,21 @@ class ReporteController extends Controller
         $pdf = Pdf::loadView('impresion.validacion', compact('partidas'))->setPaper('letter', 'portrait');
         return $pdf->stream('movimientos.pdf');
     }
+
+    public function resumen($tipo){
+        $movimientos = DB::connection('sqlsrv')
+        ->table('resumen_movimientos')
+        ->orderBy('n1')
+        ->orderBy('n2')
+        ->get();
+        // dd($movimientos);
+        $pdf = Pdf::loadView('impresion.resumen', compact('resumen'))->setPaper('letter', 'portrait');
+        return $pdf->stream('resumen.pdf');
+    }
+
+
+    public function comparativo($tipo){
+
+    }
+
 }

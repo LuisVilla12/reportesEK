@@ -103,13 +103,16 @@ Route::middleware(['auth', 'tipo:1,2'])->group(function () {
     Route::get('/impresion/catalogo/{tipo}', [ReporteController::class,'catalogo'])->name('impresion.catalogo');
     Route::get('/impresion/presupuesto/{tipo}', [ReporteController::class,'presupuesto'])->name('impresion.presupuesto');
     Route::get('/impresion/movimientos/{tipo}', [ReporteController::class,'validacionMovimiento'])->name('impresion.movimientos');
+    Route::get('/impresion/resumen/{tipo}', [ReporteController::class,'resumen'])->name('impresion.resumen');
 
 
-Route::middleware(['auth', 'tipo:2'])->group(function () {
-    Route::get('/registro-pago', [GastoController::class, 'create'])->name('pagos.create');
-    Route::post('/registro-pago', [GastoController::class, 'store'])->name('pagos.store');
+    Route::middleware(['auth', 'tipo:2'])->group(function () {
+        Route::get('/registro-pago', [GastoController::class, 'create'])->name('pagos.create');
+        Route::post('/registro-pago', [GastoController::class, 'store'])->name('pagos.store');
+    });
 
-});
+
+
 
 // TESTEO
 Route::get('/probar-comparativo/{mes}', function (
@@ -124,4 +127,5 @@ Route::get('/probar-comparativo/{mes}', function (
         'mes' => $mes,
     ]);
 });
+
 require __DIR__ . '/auth.php';
